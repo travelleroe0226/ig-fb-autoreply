@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>IG／FB 自動回覆後台</title>
+<style>
+:root{--bg:#F4F6F8;--card:#fff;--ink:#26313D;--sub:#6B7785;--line:#DCE3EA;--acc:#4A6FA5;--acc2:#E4EBF4;--ok:#6E8F5E;--warn:#B7832F;--err:#B4513C;--r:18px}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 -apple-system,"PingFang TC","Noto Sans TC",system-ui,sans-serif;-webkit-text-size-adjust:100%}
+button,input,textarea,select{font:inherit;color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;gap:10px;padding:6px 0 14px}
+header h1{font-size:19px;margin:0;flex:1}
+.avatar{width:34px;height:34px;border-radius:50%;object-fit:cover;background:var(--line)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.muted{color:var(--sub);font-size:13px}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:#fff;cursor:pointer;line-height:1;white-space:nowrap}
+a.btn{color:inherit;text-decoration:none}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.ghost{background:transparent}
+.btn.danger{color:var(--err);border-color:#f0d3cf}
+.btn.sm{min-height:32px;padding:0 12px;font-size:13px}
+.btn:disabled{opacity:.5}
+.chip{display:inline-flex;align-items:center;justify-content:center;height:24px;padding:0 10px;border-radius:999px;font-size:12px;line-height:1;background:var(--acc2);color:var(--acc)}
+.chip.on{background:#e3f1e6;color:var(--ok)}
+.chip.off{background:#eee;color:#999}
+.chip.pf{height:20px;padding:0 7px;font-size:11px;margin-right:6px;vertical-align:2px;background:#f3e6ee;color:#a0457a}
+.chip.pf.fb{background:#e7eefb;color:#1d5fbf}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:#fbfcfd;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+.tabs button{flex:1;max-width:220px;height:58px;border:0;background:none;color:var(--sub);font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+.tabs button.act{color:var(--acc);font-weight:600}
+.tabs svg{width:22px;height:22px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.stat{background:var(--acc2);border-radius:14px;padding:8px 10px}
+.stat b{display:block;font-size:18px}
+.stat span{font-size:12px;color:var(--sub)}
+.thumbs{display:flex;gap:6px;margin-top:8px;overflow:hidden}
+.thumbs img{width:40px;height:52px;object-fit:cover;border-radius:6px;background:var(--line)}
+label.f{display:block;font-size:13px;color:var(--sub);margin:12px 0 6px}
+input:not([type]),input[type=text],input[type=url],input[type=password],input[type=number],input[type=datetime-local],select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;outline:none;min-height:42px}
+select{appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%278%27%3E%3Cpath d=%27M1 1l5 5 5-5%27 fill=%27none%27 stroke=%27%238A7566%27 stroke-width=%271.6%27/%3E%3C/svg%3E") no-repeat right 12px center;padding-right:32px}
+input:focus,textarea:focus{border-color:var(--acc)}
+textarea{min-height:96px;resize:vertical}
+.count{text-align:right;font-size:12px;color:var(--sub);margin-top:2px}
+.sec{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
+.sec h3{font-size:15px;margin:0 0 4px}
+.seg{display:flex;background:var(--bg);border-radius:999px;padding:3px;gap:3px}
+.seg button{flex:1;height:34px;border:0;border-radius:999px;background:none;cursor:pointer;line-height:1;font-size:14px}
+.seg button.act{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08);font-weight:600}
+.switch{position:relative;width:46px;height:28px;flex:none}
+.switch input{opacity:0;width:0;height:0}
+.switch span{position:absolute;inset:0;background:#ddd;border-radius:999px;transition:.2s;cursor:pointer}
+.switch span:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.switch input:checked+span{background:var(--acc)}
+.switch input:checked+span:before{transform:translateX(18px)}
+.media{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;margin-top:8px}
+.media button{position:relative;padding:0;border:2px solid transparent;border-radius:10px;overflow:hidden;background:var(--line);aspect-ratio:3/4;cursor:pointer}
+.media img{width:100%;height:100%;object-fit:cover;display:block}
+.media button.sel{border-color:var(--acc)}
+.media button.sel:after{content:"✓";position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;line-height:1}
+.list-input{display:flex;gap:6px;margin-bottom:6px}
+.sheet-bg{position:fixed;inset:0;background:rgba(40,30,25,.35);z-index:10;display:none}
+.sheet{position:fixed;inset:0;z-index:11;display:none;overflow:auto;background:var(--bg)}
+.sheet .wrap{padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+.sheet-bar{position:sticky;top:0;background:var(--bg);display:flex;align-items:center;gap:8px;padding:12px 0;z-index:2;border-bottom:1px solid var(--line);margin-bottom:8px}
+.sheet-bar h2{flex:1;font-size:17px;margin:0;text-align:center}
+.foot{position:fixed;left:0;right:0;bottom:0;background:#fbfcfd;border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom));display:flex;gap:10px;justify-content:center;z-index:12}
+.foot .btn{flex:1;max-width:360px}
+.jr .t{color:var(--sub);font-size:12px;white-space:nowrap}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.st{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;font-size:12px;line-height:1;background:#eceff3;color:#9aa4b0}
+.st.ok{background:#e3f1e6;color:var(--ok)}
+.jr .muted+.muted{margin-top:6px}
+.er{margin-top:8px;font-size:13px;color:var(--err)}
+.jr{cursor:pointer}
+.jr .more{display:none;margin-top:10px;border-top:1px solid var(--line);padding-top:6px}
+.jr.open .more{display:block}
+.jr.open .hint{display:none}
+.hint{margin-top:8px;font-size:12px;color:#9aa4b0}
+.dl{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:13px;color:var(--sub)}
+.dl.bad{color:var(--err)}
+.ev{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ev:last-child{border:0}
+.ev .t{color:var(--sub);font-size:12px;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;margin-top:8px;flex:none;background:var(--sub)}
+.dot.ok{background:var(--ok)}.dot.err{background:var(--err)}.dot.click{background:var(--acc)}
+.copy{display:flex;gap:6px;align-items:center;background:var(--bg);border-radius:10px;padding:8px 10px;font-size:13px;word-break:break-all;margin-top:4px}
+.copy code{flex:1}
+.toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:30;display:none;max-width:90vw;text-align:center}
+.empty{text-align:center;padding:40px 10px;color:var(--sub)}
+.preview{background:#e9edf2;border-radius:14px;padding:12px;margin-top:8px}
+.bubble{background:#fff;border-radius:16px;padding:10px 12px;white-space:pre-wrap;font-size:14px;max-width:90%}
+.pbtn{display:flex;align-items:center;justify-content:center;background:#fff;border-top:1px solid var(--line);border-radius:0 0 16px 16px;margin-top:-6px;max-width:90%;padding:10px;font-size:14px;color:#3b6fd8;line-height:1}
+.wz{border:1px solid var(--line);border-radius:var(--r);background:#fff;margin-bottom:10px;overflow:hidden}
+.wz-h{display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer}
+.wz-h b{flex:1;font-size:15px}
+.wz-n{width:26px;height:26px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1;background:var(--acc2);color:var(--acc)}
+.wz.ok .wz-n{background:#e3f1e6;color:var(--ok)}
+.wz.cur{border-color:var(--acc)}
+.wz-b{padding:0 16px 16px;display:none}
+.wz.open .wz-b{display:block}
+.wz-b ol{margin:0;padding-left:20px}
+.wz-b b{color:#C0392B;font-weight:700}
+.wz-b li{margin:6px 0}
+.tip{background:#fbf3e4;border-radius:12px;padding:10px 12px;font-size:13px;margin-top:10px;color:#7a5a24}
+.prog{height:6px;background:var(--acc2);border-radius:999px;overflow:hidden;margin:4px 0 14px}
+.prog i{display:block;height:100%;background:var(--acc)}
+.credit{display:block;text-align:center;font-size:12px;color:var(--sub);text-decoration:none}
+/* iOS Safari zooms in on inputs under 16px and stays zoomed */
+input,select,textarea{font-size:16px!important}
+#login{max-width:360px;margin:12vh auto;padding:0 20px;text-align:center}
+@media (min-width:900px){.wrap{max-width:820px}.media{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<div id="login" hidden>
+  <h1 style="font-size:20px">IG／FB 自動回覆後台</h1>
+  <p class="muted">請輸入管理密碼</p>
+  <input type="password" id="pw" autocomplete="current-password" placeholder="管理密碼">
+  <div style="height:12px"></div>
+  <button class="btn pri" style="width:100%" id="loginBtn">登入</button>
+  <div style="height:28px"></div><a class="credit" href="https://www.instagram.com/bymissling/" target="_blank" rel="noopener">由 鈴大小姐 @bymissling 製作</a>
+</div>
+
+<div id="app" hidden>
+  <div class="wrap">
+    <header>
+      <img class="avatar" id="av" alt="">
+      <h1 id="title">自動回覆</h1>
+      <button class="btn sm pri" id="newBtn" data-tab-only="rules">＋ 新增</button>
+    </header>
+    <section id="tab-rules"></section>
+    <section id="tab-log" hidden></section>
+    <section id="tab-set" hidden></section>
+  </div>
+  <nav class="tabs">
+    <button data-tab="rules" class="act"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h10M4 18h7"/><path d="M17 15l2 2 3-4"/></svg>自動回覆</button>
+    <button data-tab="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>紀錄</button>
+    <button data-tab="set"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>設定</button>
+  </nav>
+</div>
+
+<div class="sheet" id="wizard">
+  <div class="wrap">
+    <div class="sheet-bar">
+      <button class="btn sm ghost" id="wzBack">返回</button>
+      <h2>設定精靈</h2>
+      <span style="width:64px"></span>
+    </div>
+    <div id="wzBody"></div>
+  </div>
+</div>
+<div class="sheet" id="editor">
+  <div class="wrap">
+    <div class="sheet-bar">
+      <button class="btn sm ghost" id="edCancel">取消</button>
+      <h2 id="edTitle">新增自動回覆</h2>
+      <span style="width:60px"></span>
+    </div>
+    <div id="edBody"></div>
+  </div>
+  <div class="foot">
+    <button class="btn danger" id="edDelete" hidden>刪除</button>
+    <button class="btn pri" id="edSave">儲存</button>
+  </div>
+</div>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let state = { settings: {}, rules: [] }, mediaBy = { ig: null, fb: null }, tab = "rules", draft = null;
+const plat = () => draft?.platform || "ig";
+const ended = (r) => !!(r.expiry?.enabled && r.expiry.until && Date.now() > Date.parse(r.expiry.until + "T23:59:59+08:00"));
+const platOk = (p) => (p === "fb" ? state.settings.fbConnected : state.settings.connected);
+
+function toast(msg, ms = 2200) { const t = $("#toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(t._h); t._h = setTimeout(() => (t.style.display = "none"), ms); }
+async function api(path, opts = {}) {
+  const res = await fetch("/api" + path, { ...opts, headers: { "content-type": "application/json" }, body: opts.body ? JSON.stringify(opts.body) : undefined });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401 && path !== "/login") { showLogin(); throw new Error("請先登入"); }
+  if (!res.ok) throw new Error(data.error || "出了點問題");
+  return data;
+}
+function showLogin() { $("#login").hidden = false; $("#app").hidden = true; }
+$("#loginBtn").onclick = async () => {
+  try { await api("/login", { method: "POST", body: { password: $("#pw").value } }); $("#login").hidden = true; boot(); }
+  catch (e) { toast(e.message); }
+};
+$("#pw").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#loginBtn").click(); });
+
+async function boot() {
+  try { state = await api("/state"); } catch { return; }
+  refreshThumbs();
+  $("#app").hidden = false;
+  const s = state.settings;
+  $("#av").src = s.profilePic || ""; $("#av").style.visibility = s.profilePic ? "visible" : "hidden";
+  render();
+  if (!s.connected && !s.fbConnected && !s.wizard?.closed && $("#wizard").style.display !== "block") openWizard();
+}
+document.querySelectorAll(".tabs button").forEach((b) => (b.onclick = () => { tab = b.dataset.tab; render(); }));
+
+function render() {
+  document.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("act", b.dataset.tab === tab));
+  ["rules", "log", "set"].forEach((t) => ($("#tab-" + t).hidden = t !== tab));
+  $("#title").textContent = { rules: "自動回覆", log: "紀錄", set: "設定" }[tab];
+  $("#newBtn").hidden = tab !== "rules";
+  if (tab === "rules") renderRules(); else if (tab === "log") renderLog(); else renderSettings();
+}
+
+// ---------------- rules list
+const n = (st, k, u) => (st[k] ? (u ? st[k].u : st[k].n) : 0);
+function renderRules() {
+  const el = $("#tab-rules"), s = state.settings;
+  let html = "";
+  if ((s.unmappedAds || []).length) html += `<div class="card" style="border-color:var(--acc)"><b>有廣告上的留言還沒對應到貼文</b><div class="muted">到「設定」→「推廣廣告的留言」選是哪一支貼文的廣告，廣告的留言才會自動回覆。</div></div>`;
+  if (!s.connected && !s.fbConnected) html += `<div class="card" style="border-color:#f0d3cf"><b>還沒連接 IG 帳號或 FB 粉專</b><div class="muted">跟著設定精靈一步一步做，連接 IG 帳號或 FB 粉專後，自動回覆就會開始運作。</div><div style="height:8px"></div><button class="btn sm pri" onclick="openWizard()">打開設定精靈</button></div>`;
+  if (!state.rules.length) html += `<div class="empty">還沒有自動回覆<br><br><button class="btn pri" onclick="openEditor()">＋ 新增第一個</button></div>`;
+  for (const r of state.rules) {
+    const st = r.stats || {};
+    const kws = r.match?.mode === "any" ? "任何留言" : (r.match?.keywords || []).join("、");
+    const where = r.media?.mode === "any" ? "所有貼文與 Reels" : `${(r.media?.ids || []).length} 支指定貼文`;
+    const pf = r.platform === "fb" ? `<span class="chip pf fb">FB</span>` : `<span class="chip pf">IG</span>`;
+    const fresh = mediaBy[r.platform || "ig"], cur = (id) => { const m = fresh?.find((x) => x.id === id); return m && (m.thumbnail_url || m.media_url); };
+    const tl = fresh ? (r.media?.ids || []).map((id, i) => cur(id) || r.media.thumbs?.[i]).filter(Boolean) : (r.media?.thumbs || []);
+    const tu = (t) => (typeof t === "string" ? t : t?.url || "");
+    const thumbs = r.media?.mode === "specific" ? tl.map(tu).filter(Boolean).slice(0, 6).map((t) => `<img src="${esc(t)}" alt="" loading="lazy">`).join("") : "";
+    html += `<div class="card" role="button" style="cursor:pointer" onclick="openEditor('${r.id}')">
+      <div class="row"><div class="grow">${s.fbConnected || r.platform === "fb" ? pf : ""}<b>${esc(r.name)}</b><div class="muted">${esc(where)}｜關鍵字：${esc(kws)}</div></div>
+      <span class="chip ${!r.enabled ? "off" : ended(r) ? "off" : "on"}">${!r.enabled ? "已暫停" : ended(r) ? "活動已結束" : r.expiry?.enabled && r.expiry.until ? "到 " + r.expiry.until.slice(5).replace("-", "/") : "運作中"}</span></div>
+      ${thumbs ? `<div class="thumbs">${thumbs}</div>` : ""}
+      <div class="stats"><div class="stat"><b>${n(st, "comment_match")}</b><span>觸發留言</span></div>
+      <div class="stat"><b>${n(st, "link_sent")}</b><span>已送出連結</span></div>
+      <div class="stat"><b>${n(st, "click", true)}</b><span>點擊人數</span></div></div></div>`;
+  }
+  el.innerHTML = html;
+}
+$("#newBtn").onclick = () => openEditor();
+
+// ---------------- editor
+const blankRule = () => ({
+  name: "", enabled: true, platform: (!state.settings.connected && state.settings.fbConnected) ? "fb" : "ig",
+  media: { mode: "specific", ids: [], thumbs: [] },
+  match: { mode: "keywords", keywords: [] },
+  publicReply: { enabled: true, texts: ["私訊你囉，記得到小盒子查看 ❤️", "", ""] },
+  opening: { enabled: true, text: "嗨～謝謝你的留言 ❤️\n\n點下方按鈕，領取資訊～", button: "領取資訊" },
+  followGate: { enabled: true, text: "👉 快先追蹤起來 ✨\n追蹤好了再點下方按鈕，就能領取完整資料囉～", button: "我追蹤好了" },
+  link: { text: "資訊來囉 🌿\n點下方按鈕查看～", buttons: [{ title: "", url: "" }] },
+});
+function openEditor(id) {
+  const r = id ? state.rules.find((x) => x.id === id) : null;
+  draft = JSON.parse(JSON.stringify(r || blankRule()));
+  draft.publicReply.texts = [...draft.publicReply.texts, "", "", ""].slice(0, Math.max(3, draft.publicReply.texts.length));
+  if (!draft.link.buttons?.length) draft.link.buttons = [{ title: "", url: "" }];
+  $("#edTitle").textContent = r ? "編輯自動回覆" : "新增自動回覆";
+  $("#edDelete").hidden = !r;
+  $("#editor").style.display = "block"; document.body.style.overflow = "hidden";
+  $("#editor").scrollTop = 0;
+  renderEditor();
+  if (draft.media.mode === "specific" && !mediaBy[plat()]) loadMedia();
+}
+function closeEditor() { $("#editor").style.display = "none"; document.body.style.overflow = ""; draft = null; if (wzReturn) { wzReturn = false; openWizard(); wzOpen = "first"; renderWizard(); setTimeout(() => { $("#wzBody .wz.open")?.scrollIntoView({ block: "start" }); $("#wizard").scrollBy(0, -70); }, 50); } }
+$("#edCancel").onclick = closeEditor;
+
+const sw = (path, on) => `<label class="switch"><input type="checkbox" ${on ? "checked" : ""} data-sw="${path}"><span></span></label>`;
+const seg = (path, val, opts) => `<div class="seg">${opts.map(([v, l]) => `<button type="button" data-seg="${path}" data-v="${v}" class="${val === v ? "act" : ""}">${l}</button>`).join("")}</div>`;
+const ta = (path, val, max) => `<textarea data-in="${path}" maxlength="${max}">${esc(val)}</textarea><div class="count"><span data-cnt="${path}">${(val || "").length}</span> / ${max}</div>`;
+const inp = (path, val, ph, type = "text", max = 200) => `<input type="${type}" data-in="${path}" value="${esc(val)}" placeholder="${esc(ph)}" maxlength="${max}">`;
+
+function renderEditor() {
+  const d = draft;
+  let mediaHtml = "";
+  const media = mediaBy[plat()], fb = plat() === "fb";
+  if (d.media.mode === "specific") {
+    if (!platOk(plat())) mediaHtml = `<p class="muted">${fb ? "到「設定」連接粉專後才能選貼文。" : "連接 IG 帳號後才能選貼文。"}</p>`;
+    else if (!media) mediaHtml = `<p class="muted">載入貼文中…</p>`;
+    else mediaHtml = `<div class="media">${media.map((m) => `<button type="button" data-media="${m.id}" class="${d.media.ids.includes(m.id) ? "sel" : ""}" title="${esc((m.caption || "").slice(0, 60))}"><img src="${esc(m.thumbnail_url || m.media_url || "")}" alt="" loading="lazy"></button>`).join("")}</div>`;
+  }
+  $("#edBody").innerHTML = `
+  <div class="card">
+    <div class="row"><div class="grow"><b>啟用</b><div class="muted">關掉就暫停，不會刪除</div></div>${sw("enabled", d.enabled)}</div>
+    <label class="f">名稱（只有你看得到）</label>${inp("name", d.name, "例：嵐山人力車")}
+    ${state.settings.fbConnected || fb ? `<label class="f">用在哪裡</label>${seg("platform", d.platform || "ig", [["ig", "Instagram"], ["fb", "Facebook 粉專"]])}` : ""}
+  </div>
+  <div class="card">
+    <h3 style="margin:0 0 8px;font-size:15px">當有人留言在</h3>
+    ${seg("media.mode", d.media.mode, [["specific", "指定貼文"], ["any", "所有貼文"]])}
+    ${mediaHtml}
+    <div class="sec"><h3>而且留言內容包含</h3>
+    ${seg("match.mode", d.match.mode, [["keywords", "指定關鍵字"], ["any", "任何文字"]])}
+    ${d.match.mode === "keywords" ? `<label class="f">關鍵字（用逗號分開，大小寫、空格、表情符號都不影響）</label>${inp("match.keywords", d.match.keywords.join("，"), "人力車，嵐山")}` : `<p class="muted">任何留言都會觸發。建議只用在「指定貼文」上。</p>`}</div>
+  </div>
+  <div class="card">
+    <div class="row"><div class="grow"><h3 style="margin:0;font-size:15px">公開回覆留言</h3><div class="muted">每次隨機挑一句，看起來比較像真人</div></div>${sw("publicReply.enabled", d.publicReply.enabled)}</div>
+    ${d.publicReply.enabled ? d.publicReply.texts.map((t, i) => `<div class="list-input" style="margin-top:8px">${inp("publicReply.texts." + i, t, "第 " + (i + 1) + " 句（可留空）", "text", 300)}</div>`).join("") + `<button type="button" class="btn sm ghost" data-act="addReply">＋ 再加一句</button>` : ""}
+  </div>
+  <div class="card">
+    <div class="row"><div class="grow"><h3 style="margin:0;font-size:15px">① 開場私訊</h3><div class="muted">對方點按鈕之後，才能繼續傳後面的私訊</div></div>${sw("opening.enabled", d.opening.enabled)}</div>
+    ${d.opening.enabled ? `<label class="f">內容</label>${ta("opening.text", d.opening.text, 640)}<label class="f">按鈕文字（20 字內）</label>${inp("opening.button", d.opening.button, "領取資訊", "text", 20)}` : ""}
+  </div>
+  <div class="card">
+    <div class="row"><div class="grow"><h3 style="margin:0;font-size:15px">② 先追蹤才給連結</h3><div class="muted">${fb ? "Facebook 沒辦法確認對方有沒有追蹤。打開這步，會在私訊裡提醒對方追蹤你，對方按下按鈕就會收到連結。不需要提醒可以關掉。" : "已經追蹤的人會直接跳過這步"}</div></div>${sw("followGate.enabled", d.followGate.enabled)}</div>
+    ${d.followGate.enabled ? `<label class="f">還沒追蹤時傳的內容</label>${ta("followGate.text", d.followGate.text, 640)}<label class="f">按鈕文字（20 字內）</label>${inp("followGate.button", d.followGate.button, "我追蹤好了", "text", 20)}<div class="row" style="margin-top:10px"><div class="grow"><b style="font-size:14px">加一顆「前往主頁」按鈕</b><div class="muted">點了直接跳到你的${fb ? "粉專" : " IG"}主頁追蹤</div></div>${sw("followGate.profile.enabled", d.followGate.profile?.enabled !== false)}</div>${d.followGate.profile?.enabled !== false ? inp("followGate.profile.title", d.followGate.profile?.title, "前往我的主頁", "text", 20) : ""}${fb ? "" : `<label class="f">按了按鈕但還沒追蹤時再傳的內容（可留空）</label><textarea data-in="followGate.retryText" maxlength="640" placeholder="咦～好像還沒確認到你的追蹤耶 👀&#10;&#10;如果剛剛已經追蹤了，可以再點一次下方按鈕試試唷">${esc(d.followGate.retryText || "")}</textarea>`}<label class="f">追蹤完成後、送連結前多傳一句（可留空）</label><textarea data-in="followGate.thanksText" maxlength="640" placeholder="不填就直接送連結">${esc(d.followGate.thanksText || "")}</textarea>` : ""}
+  </div>
+  <div class="card">
+    <h3 style="margin:0 0 4px;font-size:15px">③ 最後送出的資訊</h3>
+    <label class="f">內容</label>${ta("link.text", d.link.text, 640)}
+    <label class="f">連結按鈕（最多 3 個，可留空只傳文字）</label>
+    ${d.link.buttons.map((b, i) => `<div class="card" style="padding:10px;margin-bottom:8px;background:var(--bg)">${inp("link.buttons." + i + ".title", b.title, "按鈕文字，例：查看訂位", "text", 20)}<div style="height:6px"></div>${inp("link.buttons." + i + ".url", b.url, "https://", "url", 1000)}</div>`).join("")}
+    ${d.link.buttons.length < 3 ? `<button type="button" class="btn sm ghost" data-act="addBtn">＋ 再加一個按鈕</button>` : ""}
+  </div>
+  <div class="card">
+    <div class="row"><div class="grow"><h3 style="margin:0;font-size:15px">活動期限</h3><div class="muted">${d.expiry?.enabled ? "過了最後一天，所有人都只會收到下面這則私訊" : "折扣有期限的話打開，過期會自動改傳「活動已結束」"}</div></div>${sw("expiry.enabled", !!d.expiry?.enabled)}</div>
+    ${d.expiry?.enabled ? `<label class="f">活動最後一天（台灣時間當天 23:59 結束）</label>${inp("expiry.until", d.expiry.until || "", "", "date", 10)}
+    <label class="f">結束後傳的內容</label>${ta("expiry.text", d.expiry.text || "", 640)}
+    ${d.link.buttons.some((b) => b.title && b.url) ? `<label class="f">結束後還要附的按鈕</label>${d.link.buttons.map((b, i) => b.title && b.url ? `<label class="row" style="gap:8px;margin:6px 0;cursor:pointer"><input type="checkbox" data-keep="${i}" ${(d.expiry.keep || []).includes(i) ? "checked" : ""}><span>${esc(b.title)}</span></label>` : "").join("")}` : ""}` : ""}
+  </div>
+  <div class="card">
+    <h3 style="margin:0 0 4px;font-size:15px">私訊預覽</h3>
+    <div class="preview">${previewHtml()}</div>
+  </div>`;
+}
+function previewHtml() {
+  const d = draft, out = [];
+  const b = (text, btns) => `<div class="bubble">${esc(text)}</div>${btns.map((x) => `<div class="pbtn">${esc(x)}</div>`).join("")}<div style="height:10px"></div>`;
+  if (d.opening.enabled) out.push(b(d.opening.text, [d.opening.button]));
+  if (d.followGate.enabled) out.push(`<div class="muted" style="margin:4px 0">（還沒追蹤的人會看到）</div>` + b(d.followGate.text, [...(d.followGate.profile?.enabled !== false ? ["🔗 " + (d.followGate.profile?.title || "前往我的主頁")] : []), d.followGate.button]));
+  out.push(b(d.link.text, d.link.buttons.filter((x) => x.title).map((x) => x.title)));
+  if (d.expiry?.enabled) out.push(`<div class="muted" style="margin:4px 0">（活動結束後，所有人只會收到）</div>` + b(d.expiry.text || "", (d.expiry.keep || []).map((i) => d.link.buttons[i]?.title).filter(Boolean)));
+  return out.join("");
+}
+function setPath(obj, path, v) { const k = path.split("."); let o = obj; while (k.length > 1) { const p = k.shift(); o = o[p] ??= {}; } o[k[0]] = v; }
+function getPath(obj, path) { return path.split(".").reduce((o, k) => o?.[k], obj); }
+$("#edBody").addEventListener("input", (e) => {
+  const p = e.target.dataset.in; if (!p) return;
+  if (p === "match.keywords") draft.match.keywords = e.target.value.split(/[,，、]/).map((s) => s.trim()).filter(Boolean);
+  else setPath(draft, p, e.target.value);
+  const c = document.querySelector(`[data-cnt="${p}"]`); if (c) c.textContent = e.target.value.length;
+  const pv = $(".preview"); if (pv) pv.innerHTML = previewHtml();
+});
+$("#edBody").addEventListener("change", (e) => {
+  if (e.target.dataset.keep != null) {
+    const i = Number(e.target.dataset.keep), k = new Set(draft.expiry.keep || []);
+    e.target.checked ? k.add(i) : k.delete(i); draft.expiry.keep = [...k].sort(); return;
+  }
+  const p = e.target.dataset.sw; if (!p) return;
+  if (p === "expiry.enabled" && !draft.expiry) draft.expiry = {};
+  if (p === "expiry.enabled" && e.target.checked && !draft.expiry.text) draft.expiry = { until: "", keep: [], ...draft.expiry, text: "這次的活動已經結束囉，謝謝你的支持 ❤️" };
+  setPath(draft, p, e.target.checked); renderEditor();
+});
+$("#edBody").addEventListener("click", (e) => {
+  const sg = e.target.closest("[data-seg]");
+  if (sg) {
+    if (sg.dataset.seg === "platform" && sg.dataset.v !== plat()) { draft.media.ids = []; draft.media.thumbs = []; }
+    setPath(draft, sg.dataset.seg, sg.dataset.v); renderEditor();
+    if (draft.media.mode === "specific" && !mediaBy[plat()]) loadMedia();
+    return;
+  }
+  const m = e.target.closest("[data-media]");
+  if (m) {
+    const id = m.dataset.media, ids = draft.media.ids, i = ids.indexOf(id);
+    if (i >= 0) ids.splice(i, 1); else ids.push(id);
+    m.classList.toggle("sel", i < 0); return;
+  }
+  const a = e.target.closest("[data-act]");
+  if (a?.dataset.act === "addReply") { draft.publicReply.texts.push(""); renderEditor(); }
+  if (a?.dataset.act === "addBtn") { draft.link.buttons.push({ title: "", url: "" }); renderEditor(); }
+});
+// Instagram/Facebook image links expire, so the rule list uses fresh ones from the media list
+async function refreshThumbs() {
+  for (const p of ["ig", "fb"]) {
+    if (mediaBy[p] || !platOk(p) || !state.rules.some((r) => (r.platform || "ig") === p && r.media?.mode === "specific")) continue;
+    try { mediaBy[p] = (await api("/media?platform=" + p)).media; } catch { continue; }
+    if (tab === "rules" && !draft) render();
+  }
+}
+async function loadMedia() {
+  const p = plat();
+  if (!platOk(p)) return;
+  try { mediaBy[p] = (await api("/media?platform=" + p)).media; } catch (e) { mediaBy[p] = []; toast("讀取貼文失敗：" + e.message); }
+  if (draft) renderEditor();
+}
+$("#edSave").onclick = async () => {
+  const d = JSON.parse(JSON.stringify(draft));
+  d.publicReply.texts = d.publicReply.texts.map((s) => s.trim()).filter(Boolean);
+  d.link.buttons = d.link.buttons.filter((b) => b.title.trim() || b.url.trim());
+  const media = mediaBy[d.platform || "ig"];
+  if (d.media.mode === "specific" && media) d.media.thumbs = d.media.ids.map((id) => { const m = media.find((x) => x.id === id); return m ? m.thumbnail_url || m.media_url : ""; }).filter(Boolean);
+  $("#edSave").disabled = true;
+  try { await api("/rules", { method: "POST", body: d }); closeEditor(); toast("已儲存"); state = await api("/state"); render(); }
+  catch (e) { toast(e.message, 3000); }
+  $("#edSave").disabled = false;
+};
+$("#edDelete").onclick = async () => {
+  if (!confirm("確定要刪除這個自動回覆？（紀錄會保留）")) return;
+  await api("/rules/" + draft.id, { method: "DELETE" }); closeEditor(); toast("已刪除"); state = await api("/state"); render();
+};
+
+// ---------------- log
+// One card per person per rule: which step they reached. Speed lines stay hidden; errors show in red.
+async function renderLog() {
+  const el = $("#tab-log"); el.innerHTML = `<div class="empty">載入中…</div>`;
+  try {
+    const { events } = await api("/events?limit=300");
+    const rules = Object.fromEntries(state.rules.map((r) => [r.id, r]));
+    const groups = new Map(), loose = [];
+    const timingNoUser = [];
+    for (const e of events) {
+      if (!e.ig_user) { if (e.type === "error") loose.push(e); else if (e.type === "timing") timingNoUser.push(e); continue; }
+      const k = e.rule_id + "|" + e.ig_user;
+      if (!groups.has(k)) groups.set(k, { rule: e.rule_id, user: e.ig_user, name: null, ts: e.ts, ev: [] });
+      const g = groups.get(k);
+      g.ev.push(e); g.name = g.name || e.username; g.ts = Math.max(g.ts, e.ts);
+    }
+    // older speed lines were saved without the person: attach them to the comment just before them
+    for (const t of timingNoUser) {
+      let best = null;
+      for (const g of groups.values()) for (const e of g.ev) if (e.type === "comment_match" && e.rule_id === t.rule_id && e.ts <= t.ts && t.ts - e.ts < 60000 && (!best || e.ts > best.e.ts)) best = { g, e };
+      if (best) best.g.ev.push(t);
+    }
+    const LBL = { ended_sent: "送出活動結束", comment_match: "留言觸發", public_reply: "公開回覆", opening_dm: "送出開場私訊", follow_ask: "請對方追蹤", link_sent: "送出連結", click: "點了連結", error: "錯誤", timing: "速度" };
+    const fmtS = (ts) => new Date(ts).toLocaleTimeString("zh-TW", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    const fmt = (ts) => new Date(ts).toLocaleString("zh-TW", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    const cards = [...groups.values()].map((g) => {
+      const r = rules[g.rule] || {}, has = (t) => g.ev.some((e) => e.type === t);
+      const cm = g.ev.filter((e) => e.type === "comment_match").map((e) => { const p = String(e.detail || "").split("｜").filter((x) => x && !/^#/.test(x) && !/^Meta 送達/.test(x)); return p.pop() || ""; }).filter(Boolean);
+      const clicks = [...new Set(g.ev.filter((e) => e.type === "click").map((e) => e.detail).filter(Boolean))];
+      const detail = [...g.ev].sort((a, b) => a.ts - b.ts).map((e) => `<div class="dl ${e.type === "error" ? "bad" : ""}"><span>${LBL[e.type] || e.type}${e.detail ? "｜" + esc(e.detail) : ""}</span><span class="t">${fmtS(e.ts)}</span></div>`).join("");
+      const steps = [["留言", has("comment_match")], ["私訊", has("opening_dm") || has("follow_ask") || has("link_sent") || has("ended_sent")]];
+      if (r.followGate?.enabled) steps.push([r.platform === "fb" ? "提醒追蹤" : "追蹤", has("link_sent")]);
+      steps.push(["連結", has("link_sent")], ["點擊", clicks.length > 0]);
+      if (has("ended_sent") && !has("link_sent")) steps.splice(1, steps.length, ["私訊：活動已結束", true]);
+      const errs = g.ev.filter((e) => e.type === "error");
+      const pf = r.platform === "fb" ? "FB" : "IG";
+      return { ts: g.ts, html: `<div class="card jr" role="button" tabindex="0" onclick="this.classList.toggle('open')">
+        <div class="row"><b class="grow">${esc(g.name || "（沒有名字）")}</b><span class="t">${fmt(g.ts)}</span></div>
+        <div class="muted">${pf} ${esc(r.name || "已刪除的規則")}${cm.length ? `｜留言「${esc(cm[0])}」` : ""}</div>
+        <div class="steps">${steps.map(([l, ok]) => `<span class="st ${ok ? "ok" : ""}">${l}${ok ? " ✓" : ""}</span>`).join("")}</div>
+        ${clicks.length ? `<div class="muted">點了：${clicks.map(esc).join("、")}</div>` : ""}
+        ${errs.map((e) => `<div class="er">${esc(e.detail || "錯誤")}</div>`).join("")}
+        <div class="more">${detail}</div><div class="hint">點一下看細節</div></div>` };
+    });
+    for (const e of loose) cards.push({ ts: e.ts, html: `<div class="card jr"><div class="row"><b class="grow" style="color:var(--err)">錯誤</b><span class="t">${fmt(e.ts)}</span></div><div class="er">${esc((rules[e.rule_id]?.name ? rules[e.rule_id].name + "｜" : "") + (e.detail || ""))}</div></div>` });
+    cards.sort((a, b) => b.ts - a.ts);
+    el.innerHTML = cards.length ? cards.map((c) => c.html).join("") : `<div class="empty">還沒有紀錄</div>`;
+  } catch (e) { el.innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+}
+
+// ---------------- settings
+function renderSettings() {
+  const s = state.settings, el = $("#tab-set");
+  const d = (ts) => (ts ? new Date(ts).toLocaleString("zh-TW") : "—");
+  el.innerHTML = `
+  <div class="card row"><div class="grow"><b>設定精靈</b><div class="muted">一步一步帶你接上 IG 或 FB 粉專</div></div><button class="btn sm" onclick="openWizard()">打開</button></div>
+  <div class="card">
+    <h3 style="margin:0 0 6px;font-size:15px">IG 帳號（選用）</h3>
+    ${s.connected ? `<div class="row"><img class="avatar" src="${esc(s.profilePic || "")}" alt=""><div class="grow"><b>@${esc(s.igUsername)}</b><div class="muted">${s.unified ? "權杖永不過期" : `權杖更新：${d(s.tokenRefreshedAt || s.tokenSavedAt)}（每週自動延長）`}</div></div><span class="chip on">已連接</span></div>` : `<p class="muted">還沒連接</p>`}
+    <label class="f">${s.connected ? "換一組" : "貼上"}存取權杖（Meta 後台 Instagram 那頁「產生權杖」那串）</label>
+    <input type="password" id="tok" placeholder="IGAA…" autocomplete="off">
+    <label class="f">IG 帳號編號（Meta「已產生權杖」視窗裡，你的IG帳號名稱底下那串藍色數字）</label>
+    <input type="text" id="igid" inputmode="numeric" placeholder="例：17841400000000000" autocomplete="off">
+    <div style="height:8px"></div>
+    <div class="row"><button class="btn pri" id="saveTok">連接</button>${s.connected ? `<button class="btn sm" id="resub">重新訂閱通知</button>${s.unified ? "" : `<button class="btn sm" id="refTok">立即延長權杖</button>`}` : ""}</div>
+  </div>
+  <div class="card" id="adCard">
+    <h3 style="margin:0 0 6px;font-size:15px">推廣廣告的留言</h3>
+    <div class="muted">貼文有下廣告或加強推廣時，Meta 會把廣告上的留言當成另一篇貼文。有人在廣告上留言後，這裡會出現，選它是哪一支貼文的廣告就好，之後廣告的留言也會照那支貼文的設定自動回覆。</div>
+    ${(s.unmappedAds || []).length ? (s.unmappedAds || []).map((a) => `<div class="sec" style="margin-top:12px;padding-top:12px"><b style="font-size:14px">新的廣告留言來源</b><div class="muted">第一次收到：${d(a.ts)}</div><div class="row" style="margin-top:8px"><select class="grow adSel" data-ad="${esc(a.id)}"><option value="">${mediaBy.ig ? "這是哪一支貼文的廣告？" : "讀取中…"}</option>${(mediaBy.ig || []).map((m) => `<option value="${esc(m.id)}">${esc(new Date(m.timestamp).toLocaleDateString("zh-TW"))}｜${esc((m.caption || "（沒有文字）").replace(/\s+/g, " ").slice(0, 24))}</option>`).join("")}</select><button class="btn pri adGo" data-ad="${esc(a.id)}">對應</button></div></div>`).join("") : `<p class="muted" style="margin:10px 0 0">${Object.values(s.adMap || {}).flat().length ? `✅ 已對應 ${Object.values(s.adMap || {}).flat().length} 個廣告，目前沒有待處理的。` : "目前沒有待處理的廣告。"}</p>`}
+  </div>
+  <div class="card" id="fbCard">
+    <h3 style="margin:0 0 6px;font-size:15px">Facebook 粉專（選用）</h3>
+    ${s.fbConnected ? `<div class="row"><img class="avatar" src="${esc(s.fbPic || "")}" alt="" onerror="this.style.visibility='hidden'"><div class="grow"><b>${esc(s.fbPageName)}</b><div class="muted">粉專編號 ${esc(s.fbPageId)}</div></div><span class="chip on">已連接</span></div>` : `<p class="muted" style="margin:0">要讓 FB 粉專自動回覆時才需要。照「設定精靈」取得粉專權杖後貼在這裡。</p>`}
+    <label class="f">粉專權杖（Meta 後台「Messenger API 設定」粉專那列按「產生」，EAA 開頭）</label>
+    <input type="password" id="fbtok" placeholder="EAA…" autocomplete="off">
+    <label class="f">粉專編號（只有一個粉專可留空）</label>
+    <input type="text" id="fbid" inputmode="numeric" placeholder="例：103000000000000" autocomplete="off">
+    <div style="height:8px"></div>
+    <div class="row"><button class="btn pri" id="fbConnect">${s.fbConnected ? "重新連接" : "連接粉專"}</button>${s.fbConnected ? `<button class="btn sm ghost" id="fbOff">中斷連接</button>` : ""}</div>
+  </div>
+  <div class="card">
+    <h3 style="margin:0 0 6px;font-size:15px">Webhook（填到 Meta 後台）</h3>
+    <label class="f">回呼網址</label><div class="copy"><code>${esc(s.callbackUrl)}</code><button class="btn sm" data-copy="${esc(s.callbackUrl)}">複製</button></div>
+    <label class="f">驗證權杖</label><div class="copy"><code>${esc(s.verifyToken)}</code><button class="btn sm" data-copy="${esc(s.verifyToken)}">複製</button></div>
+    <p class="muted">最近一次收到通知：${d(s.lastWebhookAt)}</p>
+  </div>
+  <div class="card">
+    <h3 style="margin:0 0 6px;font-size:15px">應用程式密鑰</h3>
+    <p class="muted" style="margin:0">用來確認通知真的來自 Meta。兩個都貼最保險。</p>
+    <label class="f">Meta 應用程式密鑰（左邊「應用程式設定 → 基本資料」）${s.hasAppSecret ? "　✅ 已設定" : ""}</label>
+    <input type="password" id="sec" placeholder="${s.hasAppSecret ? "已設定，要更換才填" : "貼上密鑰"}" autocomplete="off">
+    <label class="f">Instagram 應用程式密鑰（Instagram「API 設定」那頁）${s.hasIgAppSecret ? "　✅ 已設定" : ""}</label>
+    <input type="password" id="igsec" placeholder="${s.hasIgAppSecret ? "已設定，要更換才填" : "貼上密鑰"}" autocomplete="off">
+    <div style="height:8px"></div><button class="btn" id="saveSec">儲存密鑰</button>
+  </div>
+  <div class="card row"><div class="grow muted">隱私權說明頁（送審要用）</div><a class="btn sm" href="/privacy" target="_blank">打開</a></div>
+  <div style="text-align:center"><button class="btn ghost sm" id="logout">登出</button><div style="height:14px"></div><a class="credit" href="https://www.instagram.com/bymissling/" target="_blank" rel="noopener">由 鈴大小姐 @bymissling 製作</a></div>`;
+  document.querySelectorAll(".adGo").forEach((b) => b.onclick = async () => {
+    const sel = document.querySelector(`.adSel[data-ad="${b.dataset.ad}"]`);
+    if (!sel.value) return toast("請先選是哪一支貼文");
+    b.disabled = true;
+    try { await api("/map-ad", { method: "POST", body: { adId: b.dataset.ad, mediaId: sel.value } }); toast("已對應，廣告的留言也會自動回覆了", 3000); state = await api("/state"); renderSettings(); }
+    catch (e) { toast(e.message, 4000); b.disabled = false; }
+  });
+  $("#saveTok").onclick = async () => {
+    const token = $("#tok").value.trim(); if (!token) return toast("請先貼上權杖");
+    try { const r = await api("/settings", { method: "POST", body: { token, igUserId: $("#igid").value.trim() } }); toast(r.account?.subscribed ? `已連接 @${r.account.username}` : `已連接，但訂閱通知失敗：${r.account?.subErr}`, 3500); state = await api("/state"); boot(); }
+    catch (e) { toast(e.message, 4000); }
+  };
+  $("#fbConnect") && ($("#fbConnect").onclick = async () => {
+    const b = $("#fbConnect"); b.disabled = true;
+    try { const r = await api("/fb-connect", { method: "POST", body: { token: $("#fbtok").value.trim(), pageId: $("#fbid").value.trim() } }); toast(r.page?.subscribed ? `已連接 ${r.page.name}` : `已連接，但訂閱通知失敗：${r.page?.subErr}`, 4000); mediaBy.fb = null; state = await api("/state"); render(); }
+    catch (e) { toast(e.message, 6000); }
+    b.disabled = false;
+  });
+  $("#fbOff") && ($("#fbOff").onclick = async () => { if (!confirm("中斷後 FB 的自動回覆會停止，確定？")) return; await api("/fb-disconnect", { method: "POST" }); state = await api("/state"); render(); });
+  $("#saveSec").onclick = async () => {
+    const appSecret = $("#sec").value.trim(), igAppSecret = $("#igsec").value.trim(); if (!appSecret && !igAppSecret) return toast("請先貼上密鑰");
+    try { await api("/settings", { method: "POST", body: { appSecret, igAppSecret } }); toast("已儲存"); state = await api("/state"); render(); } catch (e) { toast(e.message); }
+  };
+  $("#resub") && ($("#resub").onclick = async () => { try { await api("/resubscribe", { method: "POST" }); toast("已重新訂閱"); } catch (e) { toast(e.message, 4000); } });
+  $("#refTok") && ($("#refTok").onclick = async () => { try { await api("/refresh-token", { method: "POST" }); toast("已延長"); state = await api("/state"); render(); } catch (e) { toast(e.message, 4000); } });
+  $("#logout").onclick = async () => { await api("/logout", { method: "POST" }); showLogin(); };
+  el.querySelectorAll("[data-copy]").forEach((b) => (b.onclick = () => copyText(b.dataset.copy)));
+}
+
+// ---------------- setup wizard
+const wzLink = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+const WZ_DEV = { pc: ["#d93025", "必須用電腦"], phone: ["#1a73b8", "用手機"], any: ["#5f6b7a", "手機、電腦都可以"], both: ["#7a4fb8", "電腦和手機都要用"] };
+const wzHead = (dev, what) => `<p style="margin-top:0"><b style="background:${WZ_DEV[dev][0]};color:#fff;padding:1px 7px;border-radius:5px">${WZ_DEV[dev][1]}</b></p><p style="margin:6px 0 0"><b>這一步在做什麼：</b>${what}</p>`;
+const WZ_BIZ = `<div class="tip">跳出「驗證你的商家」：直接關掉或按「稍後／略過」，不用上傳任何文件。</div>`;
+const IG_PAGE = "use_cases/customize/?use_case_enum=INSTAGRAM_BUSINESS&product_route=instagram-business&selected_tab=Unified-Login-API-Setup";
+const appUrl = (path) => { const id = state.settings.wizard?.appId; return id ? `https://developers.facebook.com/apps/${id}/${path}` : ""; };
+const appLink = (path, label) => appUrl(path) ? wzLink(appUrl(path), label) : `「${label}」`;
+const wzCopy = (label, v) => `<label class="f">${label}</label><div class="copy"><code>${esc(v)}</code><button class="btn sm" data-copy="${esc(v)}">複製</button></div>`;
+const WZ_STEPS = {
+  ig_msg: { t: "IG 改成專業帳號，並綁定你的 Facebook", b: () => `${wzHead("phone", "把 IG 改成專業帳號，並跟你的 Facebook 綁在一起。後面要用 Facebook 登入 Meta 開發者網站再接上 IG，沒綁的話會找不到你的 IG。")}<p style="margin:14px 0 4px"><b>A. 改成專業帳號（IG App，已經是專業帳號就跳到 B）</b></p><ol><li>打開 IG，點右下角你的大頭貼。</li><li>點右上角的「☰」（三條線），進到「設定和動態」。</li><li>往下滑，點「個人檔案類型和工具」。</li><li>點「切換為專業個人檔案」，再點下面藍色的「下一步」。</li><li>畫面問「哪個類別最適合你的帳號？」，隨便選一個（例如「數位創作者」），再點最下面藍色的「切換為專業個人檔案」。</li><li>跳出小視窗「切換為專業個人檔案？」，點「確定」。帳號會自動變成公開。等它轉完，最多約 30 秒。</li><li>畫面問「你的專業類型為何？」，選「創作者」，點「下一步」。</li><li>出現「你的安全設定變更」，點「確定」。</li><li>出現「透過單一登入存取你的個人檔案」，點「繼續」。</li></ol><p style="margin:14px 0 4px"><b>B. 綁定你的 Facebook（IG App）</b></p><ol start="10"><li>在 IG 點右下角大頭貼，再點右上角「☰」，進到「設定和動態」。</li><li>點最上面的「Meta 帳號」。</li><li>往下滑，點「管理帳號」。</li><li>看清單裡有沒有你的 <b>Facebook</b> 帳號（等一下要登入 Meta 開發者網站的那個）。有的話，這一步就完成了。</li><li>沒有的話，點最上面藍字「新增個人檔案和裝置」，選加入 Facebook 帳號，登入你的 Facebook。<b style="color:#d93025">請用你平常用的手機做，剛換的手機 Meta 會擋下綁定。</b></li><li>出現「將個人檔案新增至同一個 Meta 帳號」，確認右邊是你自己的帳號，點「確認」。</li></ol>` },
+  app: { t: "建立 Meta 應用程式", auto: () => !!state.settings.wizard?.appId, b: (p) => `${wzHead("pc", "在 Meta 開發者網站建立一個應用程式。後台會透過它收到你的留言、替你傳私訊。")}${WZ_BIZ}<p style="margin:14px 0 4px"><b>A. 註冊 Meta 開發者（Meta 開發者網站，已經註冊過就跳到 B）</b></p><ol><li>打開 ${wzLink("https://developers.facebook.com", "Meta 開發者網站")}（Meta 給開發者用的網站），點右上角「登入」，用你的 Facebook 帳號登入。</li><li>點「開始使用」，照畫面驗證手機或 email。</li><li>問你的身分時，選「開發人員」。</li><li>看到「我的應用程式」頁面，就註冊好了。</li></ol><p style="margin:14px 0 4px"><b>B. 建立應用程式（Meta 開發者網站）</b></p><ol start="5"><li>打開 ${wzLink("https://developers.facebook.com/apps", "我的應用程式頁")}。</li><li>點右上角綠色的「建立應用程式」。</li><li>「應用程式名稱」那格隨便取，例如「我的自動回覆」。下面的 email 會自動帶入，不用改。點右下角的「繼續」。</li><li>現在在「使用案例」頁。左邊的篩選預設是「精選」，裡面<b>沒有</b>要選的項目，請先點左邊的「全部」。</li><li>在右邊的清單找到「${p === "fb" ? "透過 Messenger from Meta 與顧客互動" : "管理 Instagram 的訊息和內容"}」，點它右邊的方框打勾。</li><li>往下滑到最底，點右下角藍色的「繼續」。</li><li>現在在「商家」頁。點最下面的「我還不想連結商家資產管理組合」，再點「繼續」。</li><li>現在在「要求」頁，直接點「下一步」。</li><li>現在在「總覽」頁，點右下角綠色的「建立應用程式」。</li><li>跳出「請重新輸入密碼」，輸入你的 Facebook 密碼，點「提交」。建好後會進到這個應用程式的「主控板」。</li></ol><p style="margin:14px 0 4px"><b>C. 把應用程式編號存到後台（我的應用程式頁、這個後台）</b></p><ol start="15"><li>打開 ${wzLink("https://developers.facebook.com/apps", "我的應用程式頁")}，你的應用程式名稱底下有一行「應用程式編號：一串數字」。把這串數字複製起來。</li><li>切回這個後台，貼到這一步最下面的「應用程式編號」格子，點「儲存」。<b>存好之後，後面每一步都會直接給你打開正確頁面的連結</b>，不用自己找。</li></ol>
+    <label class="f">應用程式編號</label><input type="text" id="wzAppId" inputmode="numeric" placeholder="${esc(state.settings.wizard?.appId || "例如 1234567890123456")}" autocomplete="off">
+    <div style="height:8px"></div><button class="btn pri" data-wz-act="appid">儲存</button>` },
+  ig_tok: { t: "連接 IG 帳號", auto: (s) => s.connected, b: (p, s) => `${wzHead("pc", "把你的 IG 帳號接到後台。會在「Instagram 設定頁」、IG 網頁和這個後台之間切換，每一小步都寫了在哪裡做。")}<p style="margin:14px 0 4px"><b>A. 打開「Instagram 設定頁」</b></p><ol><li>點這個連結打開：${appLink(IG_PAGE, "Instagram 設定頁")}。這是 Meta 開發者網站上的一頁，<b>以下都叫它「Instagram 設定頁」</b>，請一直開著這個分頁。<br><span class="muted">（如果連結打不開：上一步「應用程式編號」還沒存，回上一步存好。）</span></li></ol><p style="margin:14px 0 4px"><b>B. 連結商家資產管理組合（Instagram 設定頁）</b></p><ol start="2"><li>畫面寫「必須選擇商家資產管理組合…」，點旁邊的「+ Business portfolio」按鈕。</li><li>跳出清單。有現成的組合就點選一個；沒有的話，點清單下方藍字「建立新的商家資產管理組合」，填組合名稱、名字、姓氏、email（免費、不用驗證），點「建立資產管理組合」。</li><li>選好後點右下角的「Connect」，跳出「成功」點「完成」，然後按瀏覽器的重新整理。</li></ol><p style="margin:14px 0 4px"><b>C. 建立設定（Instagram 設定頁）</b></p><ol start="5"><li>找到「1. 設定應用程式」這一區，點藍色的「建立新設定」。</li><li>跳出「確認登入配置詳細資料」，內容不用改，點右下角綠色的「從範本建立」。下面的「重新導向網址」不用填。</li></ol><p style="margin:14px 0 4px"><b>D. 把你的 IG 加成測試人員（應用程式角色頁）</b></p><ol start="7"><li>點這個連結打開：${appLink("roles/roles/", "應用程式角色頁")}。</li><li>點「新增人員」。跳出視窗後，先點最下面的「Instagram 測試人員」，再在下面的格子輸入你的 IG 帳號名稱，從跳出的選單點選你的帳號，最後點「新增」。</li></ol><p style="margin:14px 0 4px"><b>E. 接受邀請（IG 網頁）</b></p><ol start="9"><li><b style="background:#d93025;color:#fff;padding:1px 7px;border-radius:5px">必須用電腦</b> 打開 ${wzLink("https://www.instagram.com/accounts/manage_access/", "IG 應用程式和網站")}，確認登入的是你要接的 IG。</li><li>點上方的「測試員邀請」分頁<b style="color:#d93025">（手機版沒有這個分頁）</b>，在你的應用程式那一列點「接受」。</li></ol><p style="margin:14px 0 4px"><b>F. 產生權杖（回到 Instagram 設定頁）</b></p><ol start="11"><li>回到 ${appLink(IG_PAGE, "Instagram 設定頁")}，按瀏覽器的<b>重新整理</b>。「2. 產生存取權杖」這一區會出現你的 IG。</li><li>點你 IG 那一列中間藍字的「產生權杖」。</li><li>跳出「登入 Meta 商業工具」，點「<b>使用 Instagram 帳號繼續</b>」（不要選 Facebook），再點「以（你的帳號）的身分登入」。</li><li>出現「選擇要分享的商家資產」，確認 IG 帳號是你的，點「繼續」。再出現「檢視你將共享的項目」，點「儲存」。這個視窗會自己關掉。</li><li>再點一次「產生權杖」。這次會跳出「已產生權杖」視窗。勾選「我瞭解」，點權杖旁邊的複製。<br><b style="color:#d93025">注意：權杖只會顯示一次！這個視窗先不要關、不要點「完成」，照下面第 16～18 步貼進後台之後才關。</b></li></ol><p style="margin:14px 0 4px"><b>G. 貼回這個後台</b></p><ol start="16"><li>切回這個後台（就是你現在看的這一步），把權杖貼到這一步最下面的「IG 權杖」格子。</li><li>回到 Instagram 設定頁上的「已產生權杖」視窗。「你的IG帳號名稱」底下有一串藍色數字（像這張範例圖紅框的位置），複製後貼到這一步最下面的「IG 帳號編號」格子。<svg viewBox="0 0 640 180" style="width:100%;max-width:420px;display:block;margin:10px 0" font-family="sans-serif"><rect width="640" height="180" rx="12" fill="#fff" stroke="#dcdfe4"/><text x="28" y="44" font-size="22" fill="#1c1e21">已產生權杖</text><rect x="20" y="62" width="600" height="96" rx="8" fill="#eff2f5"/><circle cx="72" cy="110" r="30" fill="#c9cfd8"/><text x="120" y="102" font-size="20" fill="#1c1e21">你的IG帳號名稱</text><text x="120" y="134" font-size="18" fill="#1a73b8">17841400000000000</text><rect x="112" y="112" width="190" height="32" rx="6" fill="none" stroke="#dc1e1e" stroke-width="3"/><rect x="330" y="110" width="270" height="36" rx="8" fill="#dc1e1e"/><text x="465" y="134" font-size="16" fill="#fff" text-anchor="middle">IG 帳號編號（貼到後台）</text></svg></li><li>點最下面的「連接」。出現「已連接 @你的帳號」就完成了，這時再回 Instagram 設定頁點「完成」關掉視窗。</li></ol>
+    
+    ${s.connected ? `<p><span class="chip on">已連接 @${esc(s.igUsername)}</span></p>` : ""}
+    <label class="f">IG 權杖</label><input type="password" id="wzTok" placeholder="EAA…" autocomplete="off">
+    <label class="f">IG 帳號編號</label><input type="text" id="wzIgId" inputmode="numeric" placeholder="1784…" autocomplete="off">
+    <div style="height:8px"></div><button class="btn pri" data-wz-act="igtok">連接</button>` },
+  ig_dm: { t: "移除其他私訊工具，打開「允許使用訊息功能」", b: () => `${wzHead("both", "讓後台可以替你的 IG 傳私訊。A 段用電腦，B 段用手機。")}<p style="margin:14px 0 4px"><b>A. 移除 ManyChat 等其他私訊工具（電腦）</b></p><p style="margin:0"><b style="color:#d93025">用過 ManyChat 或其他自動私訊工具的人，一定要先做這段。</b>同一個 IG 只能由一個工具接手私訊，沒移除的話，對方按了開場私訊的按鈕後，就收不到後面的私訊。從來沒用過這類工具，才可以直接跳到 B。</p><ol><li>用電腦打開 ${wzLink("https://app.manychat.com", "ManyChat 網站")}，登入你的 ManyChat 帳號。</li><li>點「Settings」（設定）。</li><li>點「Instagram」。</li><li>滑到頁面最下面，點「Remove」，照畫面確認。<b style="color:#d93025">移除後，ManyChat 裡的聯絡人和自動回覆都會刪掉，要留的內容請先抄下來。</b></li><li>用的是其他工具的話，一樣到那個工具的設定裡，把 IG 帳號移除。</li></ol><p style="margin:14px 0 4px"><b>B. 打開「允許使用訊息功能」（手機 IG App）</b></p><p style="margin:0"><b style="color:#d93025">這個開關預設是關的，一定要自己打開。沒打開的話，留言會有公開回覆，但私訊送不出去。</b></p><ol start="6"><li>打開 IG App，切到你剛接上的那個帳號，點右下角大頭貼進到個人檔案。</li><li>點個人檔案右上角的選單「☰」，進到「設定和動態」。</li><li>往下滑，點「訊息和限時動態回覆」。</li><li>點最上面的「陌生訊息」。</li><li>在「連結的工具」底下，把「允許使用訊息功能」右邊的開關打開（變成黑色）。</li><li>切回這個後台，點這一步最下面的「這步完成了」。</li></ol>` },
+  ig_hook: { t: "設定 IG 通知", auto: (s) => s.webhookVerifiedAt, b: () => `${wzHead("pc", "讓 Meta 在有人留言、傳私訊時通知後台。這一步在「Instagram 設定頁」和這個後台之間切換。")}<ol><li>打開 ${appLink(IG_PAGE, "Instagram 設定頁")}（就是上一步一直開著的那一頁），往下滑到「3. 設定 Webhooks」。</li><li>切回這個後台，點下面灰色框右邊的「複製」，複製回呼網址：${wzCopy("回呼網址", state.settings.callbackUrl)}</li><li>切到 Instagram 設定頁，點「回呼網址」格子，貼上。</li><li>切回這個後台，點下面灰色框右邊的「複製」，複製驗證權杖：${wzCopy("驗證權杖", state.settings.verifyToken)}</li><li>切到 Instagram 設定頁，點「驗證權杖」格子，貼上。</li><li>在 Instagram 設定頁點藍色的「驗證並儲存」。旁邊的「將用戶端憑證附加至 Webhook 要求」這個開關不用開。成功後，切回這個後台，這一步會自動打勾。</li><li>Instagram 設定頁下方會出現「Webhook 欄位」清單。找到 <b>comments</b>、<b>messages</b>、<b>messaging_postbacks</b> 這三行，把每一行最右邊的開關打開，變成「已訂閱」。其他行不用動。（看這張範例圖紅框的三行）<svg viewBox="0 0 520 412" style="width:100%;max-width:420px;display:block;margin:10px 0" font-family="sans-serif"><rect width="520" height="412" rx="10" fill="#fff" stroke="#dcdfe4"/><text x="20" y="34" font-size="17" fill="#1c1e21" font-weight="700">Webhook 欄位</text><line x1="14" y1="60" x2="506" y2="60" stroke="#e4e6eb"/><text x="24" y="88" font-size="16" fill="#1a73b8">comments</text><rect x="330" y="71" width="44" height="24" rx="12" fill="#dbeafe"/><circle cx="362" cy="83" r="10" fill="#0a66c2"/><text x="384" y="89" font-size="15" fill="#1c1e21">已訂閱</text><rect x="322" y="65" width="128" height="36" rx="8" fill="none" stroke="#dc1e1e" stroke-width="3"/><line x1="14" y1="104" x2="506" y2="104" stroke="#e4e6eb"/><text x="24" y="132" font-size="16" fill="#1a73b8">live_comments</text><rect x="330" y="115" width="44" height="24" rx="12" fill="#fff" stroke="#ccd0d5"/><circle cx="342" cy="127" r="10" fill="#2d3640"/><text x="384" y="133" font-size="15" fill="#606770">已取消訂閱</text><line x1="14" y1="148" x2="506" y2="148" stroke="#e4e6eb"/><text x="24" y="176" font-size="16" fill="#1a73b8">mentions</text><rect x="330" y="159" width="44" height="24" rx="12" fill="#fff" stroke="#ccd0d5"/><circle cx="342" cy="171" r="10" fill="#2d3640"/><text x="384" y="177" font-size="15" fill="#606770">已取消訂閱</text><line x1="14" y1="192" x2="506" y2="192" stroke="#e4e6eb"/><text x="24" y="220" font-size="16" fill="#1a73b8">message_edit</text><rect x="330" y="203" width="44" height="24" rx="12" fill="#fff" stroke="#ccd0d5"/><circle cx="342" cy="215" r="10" fill="#2d3640"/><text x="384" y="221" font-size="15" fill="#606770">已取消訂閱</text><line x1="14" y1="236" x2="506" y2="236" stroke="#e4e6eb"/><text x="24" y="264" font-size="16" fill="#1a73b8">message_reactions</text><rect x="330" y="247" width="44" height="24" rx="12" fill="#fff" stroke="#ccd0d5"/><circle cx="342" cy="259" r="10" fill="#2d3640"/><text x="384" y="265" font-size="15" fill="#606770">已取消訂閱</text><line x1="14" y1="280" x2="506" y2="280" stroke="#e4e6eb"/><text x="24" y="308" font-size="16" fill="#1a73b8">messages</text><rect x="330" y="291" width="44" height="24" rx="12" fill="#dbeafe"/><circle cx="362" cy="303" r="10" fill="#0a66c2"/><text x="384" y="309" font-size="15" fill="#1c1e21">已訂閱</text><rect x="322" y="285" width="128" height="36" rx="8" fill="none" stroke="#dc1e1e" stroke-width="3"/><line x1="14" y1="324" x2="506" y2="324" stroke="#e4e6eb"/><text x="24" y="352" font-size="16" fill="#1a73b8">messaging_handover</text><rect x="330" y="335" width="44" height="24" rx="12" fill="#fff" stroke="#ccd0d5"/><circle cx="342" cy="347" r="10" fill="#2d3640"/><text x="384" y="353" font-size="15" fill="#606770">已取消訂閱</text><line x1="14" y1="368" x2="506" y2="368" stroke="#e4e6eb"/><text x="24" y="396" font-size="16" fill="#1a73b8">messaging_postbacks</text><rect x="330" y="379" width="44" height="24" rx="12" fill="#dbeafe"/><circle cx="362" cy="391" r="10" fill="#0a66c2"/><text x="384" y="397" font-size="15" fill="#1c1e21">已訂閱</text><rect x="322" y="373" width="128" height="36" rx="8" fill="none" stroke="#dc1e1e" stroke-width="3"/></svg></li><li>在 Instagram 設定頁往上滑回「2. 產生存取權杖」。如果這一區是收起來的，點它右邊的箭頭打開。確認你 IG 那一列最右邊的「Webhook 訂閱」是「開啟」（通常已經自動開好）；如果是關閉，點一下打開。</li></ol>` },
+  ig_sec: { t: "貼上應用程式密鑰", auto: (s) => s.hasAppSecret, b: (p, s) => `${wzHead("pc", "把應用程式密鑰貼到後台。密鑰是一串英文和數字，後台用它確認通知真的是 Meta 送來的。")}<ol><li>點這個連結打開：${appLink("settings/basic/", "應用程式基本資料頁")}。</li><li>在頁面上方右邊找到「應用程式密鑰」那一格，點右邊的「顯示」（看範例圖紅框的位置）。會跳出視窗要你輸入 <b>Facebook 密碼</b>，輸入後點「提交」。<svg viewBox="0 0 600 190" style="width:100%;max-width:440px;display:block;margin:10px 0" font-family="sans-serif"><rect width="600" height="190" rx="10" fill="#fff" stroke="#dcdfe4"/><text x="20" y="40" font-size="15" fill="#1c1e21" font-weight="700">應用程式編號</text><rect x="20" y="50" width="270" height="36" rx="6" fill="#eff2f5" stroke="#ccd0d5"/><text x="30" y="74" font-size="14" fill="#1c1e21">1234567890123456</text><text x="310" y="40" font-size="15" fill="#1c1e21" font-weight="700">應用程式密鑰</text><rect x="310" y="50" width="190" height="36" rx="6" fill="#eff2f5" stroke="#ccd0d5"/><text x="322" y="75" font-size="18" fill="#1c1e21">●●●●●●●●</text><rect x="508" y="50" width="72" height="36" rx="6" fill="#fff" stroke="#ccd0d5"/><text x="544" y="74" font-size="15" fill="#1c1e21" text-anchor="middle">顯示</text><rect x="302" y="22" width="286" height="72" rx="8" fill="none" stroke="#dc1e1e" stroke-width="3"/><text x="20" y="120" font-size="15" fill="#1c1e21" font-weight="700">顯示名稱</text><rect x="20" y="130" width="270" height="36" rx="6" fill="#fff" stroke="#ccd0d5"/><text x="30" y="154" font-size="14" fill="#1c1e21">我的自動回覆</text><text x="310" y="120" font-size="15" fill="#1c1e21" font-weight="700">聯絡電子郵件</text><rect x="310" y="130" width="270" height="36" rx="6" fill="#fff" stroke="#ccd0d5"/><text x="320" y="154" font-size="14" fill="#1c1e21">you@example.com</text></svg></li><li>密鑰出現後，把它整串複製起來。</li><li>切回這個後台（就是你現在看的這一步），貼到這一步最下面的「Meta 應用程式密鑰」格子，點「儲存密鑰」。出現「已儲存」，這一步就會打勾。</li></ol>
+    <label class="f">Meta 應用程式密鑰${s.hasAppSecret ? "　✅" : ""}</label><input type="password" id="wzSec" placeholder="${s.hasAppSecret ? "已設定" : "貼上密鑰"}" autocomplete="off">
+    <div style="height:8px"></div><button class="btn pri" data-wz-act="sec">儲存密鑰</button>` },
+  fb_case: { t: "加入粉專的使用案例和權限", b: () => `${wzHead("pc", "在應用程式加入管理粉專和 Messenger 的功能，再打開讀留言、回留言要用的權限。")}${WZ_BIZ}<p style="margin:14px 0 4px"><b>A. 新增使用案例（應用程式主控板）</b></p><ol><li>點這個連結打開：${appLink("dashboard/", "應用程式主控板")}。也可以點左邊選單的「主控板」。</li><li>點右上角的「新增使用案例」。畫面比較窄時，這顆按鈕在「主控板」標題旁邊。</li><li>跳出「新增更多使用案例」視窗。左邊「篩選條件」預設是「精選」，裡面沒有要選的項目，請點「全部」。</li><li>找到這兩個，點每一個右上角的方框打勾：<b>透過 Messenger from Meta 與顧客互動</b>、<b>管理粉絲專頁的所有內容</b>。</li><li>勾好的方框會變藍色，右下角的「儲存」也會變藍色。點「儲存」，等幾秒，視窗會自己關掉。</li><li>回到主控板，「這個應用程式的使用案例」底下會看到這兩個。</li></ol><p style="margin:14px 0 4px"><b>B. 打開權限（管理粉絲專頁的權限頁）</b></p><ol start="7"><li>點這個連結打開：${appLink("use_cases/customize/?use_case_enum=PAGES_API", "管理粉絲專頁的權限頁")}。也可以點左邊選單的「使用案例」，在「管理粉絲專頁的所有內容」那一列點「自訂」。</li><li>頁面左上角寫「管理粉絲專頁」，右邊是權限表。每一列最右邊的「操作」欄：還沒加的是「＋ 新增」，加好的會變成「動作 ▾」，狀態寫「可供測試」。</li><li>找到這 3 個，各點一次「＋ 新增」：<b>pages_read_engagement</b>、<b>pages_manage_engagement</b>、<b>pages_read_user_content</b>。</li><li>點 pages_read_engagement 的「＋ 新增」時，會跳出視窗說會影響其他使用案例。點右下角藍色的「Add」。</li><li>再確認 <b>pages_show_list</b>、<b>pages_manage_metadata</b> 這 2 個的狀態也是「可供測試」。通常 Meta 已經自動加好；還是「＋ 新增」的話，也點一下。</li><li>權限名稱被切成「Page...」看不清楚時，把瀏覽器視窗拉寬。</li></ol>` },
+  fb_hook: { t: "設定粉專通知並連結粉專", b: () => `${wzHead("pc", "讓 Meta 在粉專有人留言、傳私訊時通知後台，並把你的粉專連到應用程式。會在「Messenger API 設定頁」、Facebook 小視窗和這個後台之間切換。")}<p style="margin:14px 0 4px"><b>A. 設定通知（Messenger API 設定頁）</b></p><ol><li>點這個連結打開：${appLink("use_cases/customize/messenger_api_settings/?use_case_enum=FACEBOOK_MESSAGING", "Messenger API 設定頁")}。也可以點左邊選單的「使用案例」，在「透過 Messenger from Meta 與顧客互動」那一列點「自訂」，再點左邊的「Messenger API 設定」。這一頁後面會一直用到，不要關掉。</li><li>找到最上面的「1. 設定 Webhooks」。</li><li>切回這個後台，點下面灰色框右邊的「複製」，複製回呼網址：${wzCopy("回呼網址", state.settings.callbackUrl)}</li><li>切到 Messenger API 設定頁，點「回呼網址」格子，貼上。</li><li>切回這個後台，點下面灰色框右邊的「複製」，複製驗證權杖：${wzCopy("驗證權杖", state.settings.verifyToken)}</li><li>切到 Messenger API 設定頁，點「驗證權杖」格子，貼上。有接 IG 的話，這兩個跟 IG 用的一樣。</li><li>點藍色的「驗證並儲存」。旁邊的「將用戶端憑證附加至 Webhook 要求」這個開關不用開。等幾秒，「1. 設定 Webhooks」出現綠色勾勾並收起來，就完成了。</li></ol><p style="margin:14px 0 4px"><b>B. 連結粉專（Messenger API 設定頁、Facebook 小視窗）</b></p><ol start="8"><li>往下找到「2. 產生存取權杖」，點「連結」。會跳出 Facebook 的小視窗。</li><li>小視窗第 1 個畫面：選你的 Facebook 帳號，點「繼續」。</li><li>第 2 個畫面「選擇你希望…使用的粉絲專頁」：預設選的是「選擇可以存取所有目前和日後的粉絲專頁」，請改點下面的「<b>選擇只能使用目前的粉絲專頁</b>」。</li><li>下面會展開你的粉專清單。只勾你要接的那一個粉專，不要勾「全選」。右邊會從「已選擇0項資產」變成「已選擇 1 項資產」。（看範例圖紅框）<svg viewBox="0 0 520 330" style="width:100%;max-width:400px;display:block;margin:10px 0" font-family="sans-serif"><rect width="520" height="330" rx="10" fill="#fff" stroke="#dcdfe4"/><text x="20" y="36" font-size="16" fill="#1c1e21" font-weight="700">選擇你希望「我的自動回覆」使用的粉絲專頁</text><circle cx="34" cy="70" r="9" fill="#fff" stroke="#8a8d91" stroke-width="2"/><text x="52" y="75" font-size="14" fill="#1c1e21">選擇可以存取所有目前和日後的粉絲專頁</text><circle cx="34" cy="104" r="9" fill="#fff" stroke="#0a66c2" stroke-width="2"/><circle cx="34" cy="104" r="5" fill="#0a66c2"/><text x="52" y="109" font-size="14" fill="#1c1e21">選擇只能使用目前的粉絲專頁</text><rect x="18" y="86" width="300" height="36" rx="8" fill="none" stroke="#dc1e1e" stroke-width="3"/><line x1="14" y1="136" x2="506" y2="136" stroke="#e4e6eb"/><rect x="26" y="150" width="16" height="16" rx="3" fill="#fff" stroke="#8a8d91" stroke-width="2"/><text x="52" y="164" font-size="14" fill="#1c1e21">全選</text><text x="494" y="164" font-size="14" fill="#606770" text-anchor="end">已選擇 1 項資產</text><rect x="26" y="192" width="16" height="16" rx="3" fill="#0a66c2"/><path d="M29 200l4 4 7-8" stroke="#fff" stroke-width="2.4" fill="none"/><circle cx="74" cy="200" r="16" fill="#e7d9c6"/><text x="100" y="196" font-size="15" fill="#1c1e21">我的小店</text><text x="100" y="216" font-size="13" fill="#606770">100000000000001</text><rect x="18" y="178" width="300" height="48" rx="8" fill="none" stroke="#dc1e1e" stroke-width="3"/><rect x="26" y="248" width="16" height="16" rx="3" fill="#fff" stroke="#8a8d91" stroke-width="2"/><circle cx="74" cy="256" r="16" fill="#dfe3ea"/><text x="100" y="252" font-size="15" fill="#1c1e21">我的另一個粉專</text><text x="100" y="272" font-size="13" fill="#606770">100000000000002</text><rect x="320" y="288" width="80" height="30" rx="6" fill="#fff" stroke="#ccd0d5"/><text x="360" y="308" font-size="14" fill="#1c1e21" text-anchor="middle">返回</text><rect x="410" y="288" width="90" height="30" rx="6" fill="#0a66c2"/><text x="455" y="308" font-size="14" fill="#fff" text-anchor="middle">繼續</text></svg></li><li>點「繼續」。沒勾任何粉專的話，「繼續」是淡藍色，按不下去。</li><li>第 3 個畫面「查看…的使用權限要求」，點「儲存」。</li><li>第 4 個畫面寫「…已經與…連結」，點「知道了」。小視窗會關掉。</li></ol><p style="margin:14px 0 4px"><b>C. 訂閱粉專通知（Messenger API 設定頁）</b></p><ol start="15"><li>回到 Messenger API 設定頁，按瀏覽器的<b>重新整理</b>。這一頁不會自己更新，不重新整理的話，會一直寫「尚無任何 Facebook 粉絲專頁」。</li><li>「2. 產生存取權杖」右邊點「查看更多」，展開粉專表格。</li><li>表格裡可能不只一個粉專，你管理的其他粉專也會列出來。<b style="color:#d93025">只對你要接的那一列操作，其他列都不要按。</b></li><li>在你的粉專那一列，點藍色的「新增訂閱」。跳出「Edit Page Subscriptions」視窗，先看最上面的粉專名稱，確認是你要接的粉專。</li><li>下面有很多勾選框，依英文字母排列。只勾這 3 個：左欄的 <b>feed</b>、左欄的 <b>messages</b>、右欄的 <b>messaging_postbacks</b>（在 messaging_payments 和 messaging_referrals 中間）。（看範例圖紅框）<svg viewBox="0 0 520 290" style="width:100%;max-width:420px;display:block;margin:10px 0" font-family="sans-serif"><rect width="520" height="290" rx="10" fill="#fff" stroke="#dcdfe4"/><text x="20" y="34" font-size="16" fill="#1c1e21" font-weight="700">Edit Page Subscriptions</text><text x="20" y="58" font-size="14" fill="#1c1e21">我的小店</text><text x="20" y="76" font-size="13" fill="#606770">100000000000001</text><line x1="14" y1="90" x2="506" y2="90" stroke="#e4e6eb"/><text x="30" y="112" font-size="12" fill="#606770">左欄</text><text x="270" y="112" font-size="12" fill="#606770">右欄</text><text x="60" y="134" font-size="16" fill="#8a8d91">⋯</text><rect x="30" y="147" width="16" height="16" rx="3" fill="#0a66c2"/><path d="M33 155l4 4 7-8" stroke="#fff" stroke-width="2.4" fill="none"/><text x="56" y="160" font-size="14" fill="#1c1e21">feed</text><rect x="22" y="138" width="210" height="32" rx="8" fill="none" stroke="#dc1e1e" stroke-width="3"/><text x="60" y="190" font-size="16" fill="#8a8d91">⋯</text><rect x="30" y="205" width="16" height="16" rx="3" fill="#0a66c2"/><path d="M33 213l4 4 7-8" stroke="#fff" stroke-width="2.4" fill="none"/><text x="56" y="218" font-size="14" fill="#1c1e21">messages</text><rect x="22" y="196" width="210" height="32" rx="8" fill="none" stroke="#dc1e1e" stroke-width="3"/><text x="60" y="248" font-size="16" fill="#8a8d91">⋯</text><text x="300" y="134" font-size="16" fill="#8a8d91">⋯</text><rect x="270" y="147" width="16" height="16" rx="3" fill="#fff" stroke="#8a8d91" stroke-width="2"/><text x="296" y="160" font-size="14" fill="#1c1e21">messaging_payments</text><rect x="270" y="181" width="16" height="16" rx="3" fill="#0a66c2"/><path d="M273 189l4 4 7-8" stroke="#fff" stroke-width="2.4" fill="none"/><text x="296" y="194" font-size="14" fill="#1c1e21">messaging_postbacks</text><rect x="262" y="172" width="210" height="32" rx="8" fill="none" stroke="#dc1e1e" stroke-width="3"/><rect x="270" y="215" width="16" height="16" rx="3" fill="#fff" stroke="#8a8d91" stroke-width="2"/><text x="296" y="228" font-size="14" fill="#1c1e21">messaging_referrals</text><text x="300" y="258" font-size="16" fill="#8a8d91">⋯</text><rect x="410" y="250" width="90" height="30" rx="6" fill="#0a66c2"/><text x="455" y="270" font-size="14" fill="#fff" text-anchor="middle">Confirm</text></svg></li><li>勾完再看一次，<b style="color:#d93025">只能有這 3 個打勾</b>。旁邊幾個名字很像，很容易勾錯。點右下角藍色的「Confirm」。</li><li>那一列的「Webhook 訂閱」會變成「feed、messages和messaging_postbacks」，就完成了。<b style="color:#d93025">同一列的「產生」先不要按</b>，要等下一步做完。</li></ol>` },
+  fb_perm: { t: "補齊粉專權限", b: () => `${wzHead("pc", "替應用程式補齊讀留言、回留言、管理粉專的權限。")}<p style="margin:6px 0 0"><b style="color:#d93025">一定要在下一步按「產生」之前做。沒做的話，連接粉專時會出現「訂閱通知失敗」。</b></p><p style="margin:14px 0 4px"><b>圖形 API 測試工具、Facebook 小視窗</b></p><ol><li>點這個連結打開：${state.settings.wizard?.appId ? wzLink(`https://developers.facebook.com/tools/explorer/${state.settings.wizard.appId}/`, "圖形 API 測試工具") : "「圖形 API 測試工具」"}。也可以在 Meta 開發者網站最上面一排點「工具 ▾」，再點「圖形 API 測試工具」。</li><li>看右邊的「Meta 應用程式」那一格，要是你自己建的應用程式名稱。不是的話，點開改選。你有好幾個應用程式時，常會預設選到別的。</li><li>「用戶或粉絲專頁」保持「用戶權杖」，不用改。</li><li>點「新增權限」下拉，會跳出一長串清單，直接點選，不用打字。</li><li>找到 pages_ 開頭、排在一起的這 6 個，每一個都點成打勾：<b>pages_manage_engagement</b>、<b>pages_manage_metadata</b>、<b>pages_messaging</b>、<b>pages_read_engagement</b>、<b>pages_read_user_content</b>、<b>pages_show_list</b>。每點一個，清單會往下跳一點，看清楚再點。</li><li>下拉框會寫「已選擇6個權限」，上面的「權限」清單也會列出這 6 個。點清單外面，把清單收起來。</li><li>點藍色的「Generate Access Token」，會跳出 Facebook 的小視窗。</li><li>小視窗第 1 個畫面「以…的身分繼續？」，點「繼續」。</li><li>第 2 個畫面跟上一步一樣：點「選擇只能使用目前的粉絲專頁」，只勾你要接的粉專，確認右邊寫「已選擇 1 項資產」，點「繼續」。</li><li>第 3 個畫面「查看…的使用權限要求」，<b style="color:#d93025">要列出 6 項</b>：在 Messenger 管理並存取粉絲專頁對話、管理你粉絲專頁上的留言、閱讀此粉絲專頁發佈的內容、管理帳號、設定和 Webhooks…、閱讀你粉絲專頁上的用戶內容、顯示你管理的粉絲專頁清單。</li><li>確認是 6 項後，點「儲存」。</li><li>第 4 個畫面點「知道了」。測試工具頁上那串權杖不用複製，這頁可以關掉。</li></ol>` },
+  fb_tok: { t: "連接粉專", auto: (s) => s.fbConnected, b: (p, s) => `${wzHead("pc", "拿到粉專權杖，貼到後台，把粉專接上。會在「Messenger API 設定頁」和這個後台之間切換。")}<p style="margin:14px 0 4px"><b>Messenger API 設定頁、這個後台</b></p><ol><li>點這個連結打開：${appLink("use_cases/customize/messenger_api_settings/?use_case_enum=FACEBOOK_MESSAGING", "Messenger API 設定頁")}。已經開著的話，按瀏覽器的重新整理。</li><li>「2. 產生存取權杖」右邊點「查看更多」，展開粉專表格。</li><li>在你的粉專那一列（只動這一列），最右邊「權杖」欄點「產生」。</li><li>跳出「權杖產生」視窗。勾「我瞭解」。</li><li>點那串權杖右邊的「複製」。<b style="color:#d93025">權杖只會顯示一次，貼到後台之前不要按「完成」。</b>（看範例圖紅框）<svg viewBox="0 0 520 320" style="width:100%;max-width:400px;display:block;margin:10px 0" font-family="sans-serif"><rect width="520" height="320" rx="10" fill="#fff" stroke="#dcdfe4"/><text x="20" y="36" font-size="17" fill="#1c1e21" font-weight="700">權杖產生</text><circle cx="42" cy="74" r="18" fill="#e7d9c6"/><text x="70" y="70" font-size="15" fill="#1c1e21">我的小店</text><text x="70" y="90" font-size="14" fill="#1a73b8">100000000000001</text><rect x="62" y="76" width="140" height="22" rx="5" fill="none" stroke="#dc1e1e" stroke-width="3"/><text x="212" y="93" font-size="13" fill="#dc1e1e" font-weight="700">← 粉專編號</text><rect x="20" y="112" width="480" height="40" rx="6" fill="#fff4d6"/><text x="32" y="137" font-size="13" fill="#1c1e21">為了保護帳號安全，請只與你信任的應用程式開發人員分享此權杖。</text><rect x="20" y="170" width="16" height="16" rx="3" fill="#0a66c2"/><path d="M23 178l4 4 7-8" stroke="#fff" stroke-width="2.4" fill="none"/><text x="46" y="184" font-size="14" fill="#1c1e21">我瞭解</text><rect x="20" y="202" width="380" height="34" rx="6" fill="#eff2f5" stroke="#ccd0d5"/><text x="30" y="224" font-size="14" fill="#1c1e21">EAA**********************</text><rect x="408" y="202" width="92" height="34" rx="6" fill="#fff" stroke="#ccd0d5"/><text x="454" y="224" font-size="14" fill="#1c1e21" text-anchor="middle">複製</text><rect x="402" y="196" width="104" height="46" rx="8" fill="none" stroke="#dc1e1e" stroke-width="3"/><text x="454" y="258" font-size="13" fill="#dc1e1e" font-weight="700" text-anchor="middle">先按這個</text><rect x="410" y="274" width="90" height="30" rx="6" fill="#0a66c2" opacity=".45"/><text x="455" y="294" font-size="14" fill="#fff" text-anchor="middle">完成</text></svg></li><li>切回這個後台，貼到這一步最下面的「粉專權杖」格子。</li><li>切到「權杖產生」視窗，粉專名稱底下那串藍色數字就是<b>粉專編號</b>。照著填到這一步最下面的「粉專編號」格子。</li><li>點「連接粉專」。等幾秒，出現「已連接 你的粉專名稱」，這一步就會打勾。</li><li>切到「權杖產生」視窗，點「完成」。</li></ol>`
+    + `${s.fbConnected ? `<p><span class="chip on">已連接 ${esc(s.fbPageName)}</span></p>` : ""}
+    <label class="f">粉專權杖</label><input type="password" id="wzFbTok" placeholder="EAA…" autocomplete="off">
+    <label class="f">粉專編號</label><input type="text" id="wzFbId" inputmode="numeric" placeholder="例：103000000000000" autocomplete="off">
+    <div style="height:8px"></div><button class="btn pri" data-wz-act="fbtok">連接粉專</button>
+    <div class="tip">出現「訂閱通知失敗」：上一步「補齊粉專權限」沒做，或那裡的權限要求不是 6 項。補做之後，回到這一步第 1 小步，重新按「產生」拿新的權杖。</div>` },
+  fb_sec: { t: "貼上應用程式密鑰", auto: (s) => s.hasAppSecret, b: (p, s) => WZ_STEPS.ig_sec.b(p, s) },
+  publish: { t: "發佈應用程式", b: (p) => `${wzHead("pc", "填好基本資料，再把應用程式發佈出去。")}<p style="margin:6px 0 0"><b style="color:#d93025">沒發佈的話，粉絲留言不會收到私訊。</b></p>${WZ_BIZ}<p style="margin:14px 0 4px"><b>A. 填基本資料（應用程式基本資料頁）</b></p><ol><li>點這個連結打開：${appLink("settings/basic/", "應用程式基本資料頁")}。</li><li>切回這個後台，點下面灰色框右邊的「複製」，複製隱私政策網址：${wzCopy("隱私政策網址", state.settings.privacyUrl)}</li><li>切到應用程式基本資料頁，找到「隱私政策網址」格子，貼上。</li><li>找到「用戶資料刪除」那一格：上面的選單保持「資料刪除指示網址」，在下面的格子貼上同一個網址。</li><li>「類別」點開，選「商業與粉絲專頁」。（三個要填的位置看範例圖紅框）<svg viewBox="0 0 600 320" style="width:100%;max-width:440px;display:block;margin:10px 0" font-family="sans-serif"><rect width="600" height="320" rx="10" fill="#fff" stroke="#dcdfe4"/><text x="20" y="40" font-size="15" fill="#1c1e21" font-weight="700">隱私政策網址</text><rect x="20" y="50" width="270" height="36" rx="6" fill="#fff" stroke="#ccd0d5"/><text x="30" y="74" font-size="14" fill="#8a8d91">貼上後台複製的網址</text><rect x="12" y="22" width="286" height="72" rx="8" fill="none" stroke="#dc1e1e" stroke-width="3"/><text x="310" y="40" font-size="15" fill="#1c1e21" font-weight="700">服務條款網址</text><rect x="310" y="50" width="270" height="36" rx="6" fill="#fff" stroke="#ccd0d5"/><text x="320" y="74" font-size="14" fill="#8a8d91">不用填</text><text x="20" y="130" font-size="15" fill="#1c1e21" font-weight="700">用戶資料刪除</text><rect x="20" y="140" width="270" height="36" rx="6" fill="#fff" stroke="#ccd0d5"/><text x="30" y="164" font-size="14" fill="#1c1e21">資料刪除指示網址 ▾</text><rect x="20" y="176" width="270" height="36" rx="6" fill="#fff" stroke="#ccd0d5"/><text x="30" y="200" font-size="14" fill="#8a8d91">貼上同一個網址</text><rect x="12" y="112" width="286" height="108" rx="8" fill="none" stroke="#dc1e1e" stroke-width="3"/><text x="20" y="252" font-size="15" fill="#1c1e21" font-weight="700">類別</text><rect x="20" y="262" width="270" height="36" rx="6" fill="#fff" stroke="#ccd0d5"/><text x="30" y="286" font-size="14" fill="#1c1e21">商業與粉絲專頁 ▾</text><rect x="12" y="234" width="286" height="72" rx="8" fill="none" stroke="#dc1e1e" stroke-width="3"/></svg></li><li>拉到頁面最下面，點「儲存變更」。</li></ol><p style="margin:14px 0 4px"><b>B. 發佈</b></p><ol start="7"><li>點這個連結打開：${appLink("go_live/", "發佈頁")}。</li><li>頁面上方會寫「所有必要的應用程式設定皆已完成」，下面列出「管理 Instagram 的訊息和內容」，這兩個都不用點。（如果上方沒有寫「皆已完成」，而是列出紅色項目，就照畫面說明一項一項完成。）</li><li>往下滑到頁面最底，點<b>右下角藍色的「發佈」</b>（看範例圖紅框）。<svg viewBox="0 0 520 470" style="width:100%;max-width:360px;display:block;margin:10px 0" font-family="sans-serif"><rect width="520" height="470" rx="10" fill="#eef2f8" stroke="#dcdfe4"/><text x="20" y="40" font-size="22" fill="#1c1e21" font-weight="700">發佈</text><rect x="20" y="62" width="440" height="70" rx="8" fill="#fff"/><text x="38" y="92" font-size="15" fill="#1c1e21" font-weight="700">所有必要的應用程式設定皆已完成。</text><text x="38" y="116" font-size="14" fill="#1c1e21">請先檢查下方使用案例再發佈此應用程式。</text><rect x="20" y="146" width="440" height="150" rx="8" fill="#fff"/><text x="38" y="176" font-size="15" fill="#1c1e21" font-weight="700">這個應用程式的使用案例</text><rect x="38" y="200" width="404" height="70" rx="8" fill="#fff" stroke="#ccd0d5"/><text x="60" y="241" font-size="15" fill="#1c1e21">管理 Instagram 的訊息和內容</text><text x="420" y="241" font-size="18" fill="#606770">›</text><text x="250" y="320" font-size="13" fill="#8a8d91" text-anchor="middle">（上面兩塊都不用點）</text><rect x="0" y="390" width="520" height="80" fill="#fff"/><rect x="400" y="408" width="96" height="44" rx="6" fill="#0a66c2"/><text x="448" y="436" font-size="16" fill="#fff" text-anchor="middle">發佈</text><rect x="392" y="400" width="112" height="60" rx="8" fill="none" stroke="#dc1e1e" stroke-width="3"/></svg></li><li>跳出「你的應用程式已成功發佈」（有一個禮物盒圖案），點右下角「完成」（看範例圖紅框）。<svg viewBox="0 0 520 300" style="width:100%;max-width:360px;display:block;margin:10px 0" font-family="sans-serif"><rect width="520" height="300" rx="10" fill="#fff" stroke="#dcdfe4"/><text x="490" y="38" font-size="22" fill="#1c1e21" text-anchor="middle">✕</text><rect x="210" y="70" width="100" height="90" rx="6" fill="#b8e0dc"/><rect x="255" y="70" width="10" height="90" fill="#1d6f72"/><rect x="210" y="108" width="100" height="10" fill="#1d6f72"/><path d="M230 66 Q245 30 260 66 Q275 30 290 66" fill="none" stroke="#1d8f8a" stroke-width="6"/><circle cx="340" cy="60" r="7" fill="#f5c542"/><text x="22" y="208" font-size="19" fill="#1c1e21" font-weight="700">你的應用程式已成功發佈</text><text x="22" y="236" font-size="14" fill="#444">你的應用程式目前已可供大眾使用。</text><rect x="410" y="246" width="88" height="40" rx="6" fill="#0a66c2"/><text x="454" y="272" font-size="16" fill="#fff" text-anchor="middle">完成</text><rect x="402" y="238" width="104" height="56" rx="8" fill="none" stroke="#dc1e1e" stroke-width="3"/></svg></li><li>切回這個後台，點這一步最下面的「這步完成了」。</li></ol>` },
+  first: { t: "建立第一條自動回覆並測試", b: (p) => `${wzHead("any", "建立第一條自動回覆，再用另一個帳號留言測試。")}<p style="margin:14px 0 4px"><b>A. 建立自動回覆（這個後台）</b></p><ol><li>點這一步最下面的「新增自動回覆」，會打開「新增自動回覆」頁。</li><li>在「名稱」格子取一個名字，例如「測試」。只有你看得到。</li><li>在「當有人留言在」底下，點你要用的那篇貼文。點到的貼文右上角會出現藍色勾勾。</li><li>在「關鍵字」格子填一個詞，例如「測試」。</li><li>其他欄位都已經有預設內容，測試時可以不改。想改私訊內容的話，往下滑改「① 開場私訊」「② 先追蹤才給連結」「③ 最後送出的資訊」，最下面的「私訊預覽」會顯示對方收到的樣子。</li><li>點最下面的「儲存」。出現「已儲存」後，會自動回到設定精靈的這一步。</li></ol><p style="margin:14px 0 4px"><b>B. 用另一個帳號測試（${p === "fb" ? "Facebook" : "IG App"}）</b></p><ol start="7"><li>切到<b>另一個帳號</b>${p === "fb" ? "（朋友的 Facebook 個人帳號）" : "（朋友的帳號或你自己的小帳）"}。<b style="color:#d93025">不能用你剛接上的${p === "fb" ? "粉專" : "帳號"}留言，自己的留言後台不會回。</b>${p === "fb" ? `<b style="color:#d93025">留言前看一下留言框旁邊的頭像和名字，要是個人帳號，不能是任何粉專的身分。用粉專身分留言，收不到私訊。</b>` : ""}</li><li>在你剛剛選的那篇貼文底下，留言你填的關鍵字。</li><li>等大約 10 秒，留言底下會出現公開回覆。</li><li>打開這個帳號的${p === "fb" ? " Messenger" : "私訊"}，會收到開場私訊。沒看到的話，到「訊息請求」裡找。</li><li>點私訊裡的按鈕。${p === "fb" ? "規則有打開「② 先追蹤才給連結」的話，會先收到提醒追蹤的私訊，點「我追蹤好了」。" : "這個帳號還沒追蹤你的話，會先收到「先追蹤」的私訊，照著追蹤後再點按鈕。"}</li><li>收到「③ 最後送出的資訊」那則私訊，就代表私訊流程正常。</li></ol><p style="margin:14px 0 4px"><b>C. 確認紀錄（這個後台）</b></p><ol start="13"><li>點設定精靈左上角的「返回」，再點畫面最下面的「紀錄」。</li><li>看到剛剛那個帳號的名字，就代表測試成功。如果有紅字，紅字會寫出原因。</li><li>點畫面最下面的「設定」，再點「設定精靈」右邊的「打開」，回到設定精靈。</li><li>點這一步最下面的「這步完成了」。</li></ol><p style="margin:14px 0 4px"><b>D. 以後用手機管理（手機）</b></p><ol start="17"><li>用手機打開這個後台網址，存到書籤或加到主畫面。以後用手機打開、輸入後台密碼就能登入，新增自動回覆、看紀錄都可以用手機做。</li></ol>
+    <div style="height:10px"></div><button class="btn pri" data-wz-act="newrule">新增自動回覆</button>` },
+};
+const WZ_ORDER = {
+  ig: ["ig_msg", "app", "ig_tok", "ig_dm", "ig_hook", "ig_sec", "publish", "first"],
+  fb: ["app", "fb_case", "fb_hook", "fb_perm", "fb_tok", "fb_sec", "publish", "first"],
+  both: ["ig_msg", "app", "ig_tok", "ig_dm", "ig_hook", "ig_sec", "fb_case", "fb_hook", "fb_perm", "fb_tok", "publish", "first"],
+};
+let wzOpen = null, wzReturn = false;
+const wzState = () => state.settings.wizard || (state.settings.wizard = {});
+const wzDone = (k) => { const st = WZ_STEPS[k]; return !!(st.auto ? st.auto(state.settings) : wzState().done?.[k]); };
+async function wzSave(patch) {
+  const w = { ...wzState(), ...patch };
+  state.settings.wizard = (await api("/wizard", { method: "POST", body: w })).wizard;
+}
+function openWizard() { wzOpen = null; $("#wizard").style.display = "block"; document.body.style.overflow = "hidden"; renderWizard(); wzSync(); }
+// 從 Meta 切回來時重新讀一次狀態，做好的步驟才會自動打勾
+window.addEventListener("focus", () => { if ($("#wizard").style.display === "block") wzSync(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && $("#wizard").style.display === "block") wzSync(); });
+// 只在「自動打勾」的狀態有變時才重畫，避免清掉正在填的格子
+async function wzSync() { try { const autoKeys = Object.keys(WZ_STEPS).filter((k) => WZ_STEPS[k].auto); const before = autoKeys.map(wzDone).join(); const w = wzState(); const ns = await api("/state"); state = ns; state.settings.wizard = { ...w, ...ns.settings.wizard }; const after = autoKeys.map(wzDone).join(); if (before !== after) { wzOpen = null; renderWizard(); } } catch {} }
+function closeWizard() { $("#wizard").style.display = "none"; document.body.style.overflow = ""; if (!wzState().closed) wzSave({ closed: true }).catch(() => {}); render(); }
+$("#wzBack").onclick = closeWizard;
+function renderWizard() {
+  const w = wzState(), p = w.platform, s = state.settings, el = $("#wzBody");
+  let html = `<div class="card"><b>你要接哪一個？</b><div class="muted">之後想再加另一個，回來這裡改選就好。</div><div style="height:10px"></div>
+    <div class="seg">${[["ig", "只接 IG"], ["fb", "只接 FB 粉專"], ["both", "兩個都接"]].map(([k, t]) => `<button data-wz-plat="${k}" class="${p === k ? "act" : ""}">${t}</button>`).join("")}</div><div class="muted" style="margin-top:8px">兩個都要接的話，建議先接 IG，再接 FB，比較簡單：接 IG 時做好的設定，接 FB 可以直接用，不用再做一次。選「兩個都接」，步驟就會照這個順序排好。</div></div>`;
+  if (p) {
+    const order = WZ_ORDER[p], done = order.filter(wzDone).length, cur = order.find((k) => !wzDone(k));
+    const open = wzOpen ?? cur;
+    html += `<div class="row muted"><span class="grow">完成 ${done} / ${order.length} 步</span>${cur ? "" : "🎉 全部完成"}</div><div class="prog"><i style="width:${(done / order.length) * 100}%"></i></div>`;
+    html += order.map((k, i) => {
+      const st = WZ_STEPS[k], ok = wzDone(k);
+      return `<div class="wz ${ok ? "ok" : ""} ${k === cur ? "cur" : ""} ${k === open ? "open" : ""}">
+        <div class="wz-h" data-wz-open="${k}"><span class="wz-n">${ok ? "✓" : i + 1}</span><b>${st.t}</b></div>
+        <div class="wz-b">${st.b(p, s)}${st.auto ? "" : `<div style="height:12px"></div>${ok ? `<button class="btn sm ghost" data-wz-undo="${k}">還沒完成</button>` : `<button class="btn" data-wz-done="${k}">這步完成了</button>`}`}</div></div>`;
+    }).join("");
+    html += `<div class="tip">卡住了？先看這一步的黃色提示，再看說明書的常見問題。後台「紀錄」有紅字時，會寫出原因。</div>`;
+  }
+  el.innerHTML = html;
+  el.querySelectorAll("[data-wz-plat]").forEach((b) => (b.onclick = async () => { wzOpen = null; await wzSave({ platform: b.dataset.wzPlat }); renderWizard(); }));
+  el.querySelectorAll("[data-wz-open]").forEach((b) => (b.onclick = () => { wzOpen = wzOpen === b.dataset.wzOpen ? "" : b.dataset.wzOpen; renderWizard(); }));
+  el.querySelectorAll("[data-wz-done]").forEach((b) => (b.onclick = async () => { wzOpen = null; await wzSave({ done: { ...(wzState().done || {}), [b.dataset.wzDone]: 1 } }); renderWizard(); el.querySelector(".wz.cur")?.scrollIntoView({ behavior: "smooth", block: "start" }); }));
+  el.querySelectorAll("[data-wz-undo]").forEach((b) => (b.onclick = async () => { const d = { ...(wzState().done || {}) }; delete d[b.dataset.wzUndo]; await wzSave({ done: d }); renderWizard(); }));
+  el.querySelectorAll("[data-copy]").forEach((b) => (b.onclick = () => copyText(b.dataset.copy)));
+  el.querySelectorAll("[data-wz-act]").forEach((b) => (b.onclick = () => wzAct(b.dataset.wzAct, b)));
+}
+async function wzRefresh() { const w = wzState(); state = await api("/state"); state.settings.wizard = { ...w, ...state.settings.wizard }; wzOpen = null; renderWizard(); }
+async function wzAct(a, b) {
+  b.disabled = true;
+  try {
+    if (a === "igtok") {
+      const token = $("#wzTok").value.trim(); if (!token) throw new Error("請先貼上權杖");
+      const r = await api("/settings", { method: "POST", body: { token, igUserId: ($("#wzIgId")?.value || "").trim() } });
+      toast(r.account?.subscribed ? `已連接 @${r.account.username}` : `已連接，但訂閱通知失敗：${r.account?.subErr}`, 4000);
+    } else if (a === "appid") {
+      const id = ($("#wzAppId").value || "").replace(/\D/g, ""); if (id.length < 6) throw new Error("請貼上應用程式編號（一串數字）");
+      await wzSave({ appId: id }); toast("已儲存");
+    } else if (a === "resub") { await api("/resubscribe", { method: "POST" }); toast("已重新訂閱"); }
+    else if (a === "sec") {
+      const appSecret = $("#wzSec")?.value.trim() || "", igAppSecret = $("#wzIgSec")?.value.trim() || "";
+      if (!appSecret && !igAppSecret) throw new Error("請先貼上密鑰");
+      await api("/settings", { method: "POST", body: { appSecret, igAppSecret } }); toast("已儲存");
+    } else if (a === "fbtok") {
+      const r = await api("/fb-connect", { method: "POST", body: { token: $("#wzFbTok").value.trim(), pageId: $("#wzFbId").value.trim() } });
+      toast(r.page?.subscribed ? `已連接 ${r.page.name}` : `已連接，但訂閱通知失敗：${r.page?.subErr}`, 5000); mediaBy.fb = null;
+    } else if (a === "newrule") {
+      if (!state.settings.connected && !state.settings.fbConnected) throw new Error("請先完成前面連接帳號的步驟");
+      $("#wizard").style.display = "none"; wzReturn = true; tab = "rules"; render(); openEditor(); return;
+    }
+    await wzRefresh();
+  } catch (e) { toast(e.message, 5000); }
+  b.disabled = false;
+}
+
+// Clipboard API is blocked in some embedded browsers — fall back to a hidden textarea.
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return toast("已複製"); } catch {}
+  const t = document.createElement("textarea");
+  t.value = text; t.setAttribute("readonly", ""); t.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+  document.body.appendChild(t); t.select(); t.setSelectionRange(0, text.length);
+  let ok = false; try { ok = document.execCommand("copy"); } catch {}
+  t.remove();
+  toast(ok ? "已複製" : "無法自動複製，請長按或拖曳選取文字複製");
+}
+
+boot();
+</script>
+</body>
+</html>

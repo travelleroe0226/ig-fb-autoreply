@@ -1,0 +1,24 @@
+{
+  "name": "ig-fb-autoreply",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node test/run.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.166.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "ADMIN_PASSWORD": {
+        "description": "後台登入密碼：自己想一組（至少 8 個字），記下來，之後登入後台要用。"
+      },
+      "STORE": {
+        "description": "存放自動回覆設定與紀錄的資料庫，系統自動建立，不用動。"
+      }
+    }
+  }
+}
